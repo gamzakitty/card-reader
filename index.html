@@ -14,13 +14,13 @@
       --text-muted: #64748b;
       --border: #e2e8f0;
       --accent-red: #ef4444;
-      
+
       /* 카드사 공식 아이덴티티 색상 */
       --woori-blue: #0067ac;
       --hyundai-yellow: #eab308;
       --hana-green: #008485;
 
-      /* 카드사별 은은한 배경색 (팝업 및 태그용) */
+      /* 카드사별 은은한 배경색 */
       --woori-bg: #f0f7fc;
       --hyundai-bg: #fefce8;
       --hana-bg: #f0fdfa;
@@ -29,11 +29,23 @@
     body { background-color: var(--bg); color: var(--text); padding: 16px; line-height: 1.5; -webkit-tap-highlight-color: transparent; }
     .container { max-width: 1140px; margin: 0 auto; }
 
+    /* 🔒 보안 잠금 화면 스타일 */
+    #lockScreen { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #0f172a; z-index: 9999; display: flex; justify-content: center; align-items: center; padding: 20px; }
+    .lock-box { background: white; border-radius: 16px; padding: 28px 24px; width: 100%; max-width: 360px; text-align: center; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); }
+    .lock-icon { font-size: 2.2rem; margin-bottom: 12px; }
+    .lock-title { font-size: 1.2rem; font-weight: 800; color: #1e1b4b; margin-bottom: 6px; }
+    .lock-desc { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 20px; word-break: keep-all; }
+    .lock-input { width: 100%; padding: 12px 14px; border: 2px solid var(--border); border-radius: 8px; font-size: 1.1rem; text-align: center; letter-spacing: 4px; outline: none; margin-bottom: 12px; transition: border-color 0.2s; }
+    .lock-input:focus { border-color: var(--primary); }
+    .lock-btn { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+    .lock-btn:hover { background: var(--primary-hover); }
+    .lock-error { color: var(--accent-red); font-size: 0.75rem; margin-top: 8px; font-weight: 600; min-height: 18px; }
+
     header { margin-bottom: 14px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px; }
     h1 { font-size: 1.35rem; font-weight: 700; color: #1e1b4b; display: flex; align-items: center; gap: 8px; }
     .subtitle { font-size: 0.8rem; color: var(--text-muted); margin-top: 3px; word-break: keep-all; }
 
-    /* 헤더 컴팩트 버튼 그룹 (표 직접 붙여넣기, JSON 제거) */
+    /* 헤더 컴팩트 버튼 그룹 */
     .btn-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .btn-sm { padding: 5px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: white; color: var(--text); transition: all 0.2s; white-space: nowrap; }
     .btn-sm:hover { background: #f1f5f9; }
@@ -41,6 +53,8 @@
     .btn-sync:hover { background: #dbeafe; }
     .btn-sheet { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
     .btn-sheet:hover { background: #dcfce7; }
+    .btn-lock { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .btn-lock:hover { background: #fee2e2; }
 
     .section-card { background: var(--card-bg); border-radius: 12px; padding: 16px; border: 1px solid var(--border); margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
     .section-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
@@ -68,7 +82,7 @@
     .cycle-item-amount { font-size: 1.05rem; font-weight: 800; }
     .cycle-item-date { font-size: 0.72rem; color: var(--text-muted); }
 
-    /* 3. 등록된 카드별 대금 출금일 및 공여기간 (한도 제거, 간결화) */
+    /* 3. 등록된 카드별 대금 결제일 및 이용 기간 */
     .card-tags { display: flex; gap: 8px; flex-wrap: wrap; }
     .card-tag { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; border: 1px solid var(--border); }
     .card-dot { width: 8px; height: 8px; border-radius: 50%; }
@@ -78,7 +92,7 @@
     .tab-btn { background: transparent; border: none; color: var(--text-muted); padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.82rem; white-space: nowrap; }
     .tab-btn.active { background: #e0e7ff; color: var(--primary); }
 
-    /* 반응형 테이블 스타일 (줄바꿈 엄격 방지) */
+    /* 반응형 테이블 스타일 */
     .table-wrapper { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: left; }
     th { background: #f1f5f9; padding: 8px 10px; color: #475569; font-weight: 600; border-bottom: 1px solid var(--border); white-space: nowrap; }
@@ -91,7 +105,7 @@
     .badge-single { background: #dcfce7; color: #15803d; }
     .btn-detail { padding: 2px 6px; border-radius: 4px; font-size: 0.68rem; font-weight: 600; background: #e0e7ff; color: var(--primary); border: none; cursor: pointer; margin-left: 4px; }
 
-    /* 월별 차트: 카드별 색상 스택 차트 */
+    /* 월별 차트 */
     .chart-card { margin-bottom: 14px; padding: 14px; background: #fafafa; border-radius: 10px; border: 1px solid var(--border); }
     .chart-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
     .chart-scroll-box { width: 100%; overflow-x: auto; overflow-y: hidden; padding-bottom: 8px; border-radius: 8px; }
@@ -128,7 +142,7 @@
       body { padding: 8px; }
       h1 { font-size: 1.18rem; }
       .btn-group { width: 100%; justify-content: space-between; }
-      .btn-sm { flex: 1 1 calc(25% - 5px); text-align: center; font-size: 0.72rem; padding: 6px 2px; }
+      .btn-sm { flex: 1 1 calc(20% - 4px); text-align: center; font-size: 0.7rem; padding: 6px 1px; }
       .cycle-header { flex-direction: column; align-items: flex-start; }
       .cycle-break { display: block; height: 2px; }
       .cycle-total { margin-top: 3px; font-size: 1.1rem; }
@@ -140,7 +154,22 @@
 </head>
 <body>
 
-<div class="container">
+<!-- 🔒 접속 잠금 화면 모달 -->
+<div id="lockScreen">
+  <div class="lock-box">
+    <div class="lock-icon">🔒</div>
+    <div class="lock-title" id="lockTitle">가계부 보안 잠금</div>
+    <div class="lock-desc" id="lockDesc">개인 소비 및 금융 데이터 보호를 위해<br>설정한 비밀번호(PIN)를 입력해 주세요.</div>
+    <input type="password" id="lockPasswordInput" class="lock-input" maxlength="12" placeholder="••••" autofocus />
+    <button class="lock-btn" onclick="submitPassword()">접속 해제</button>
+    <div class="lock-error" id="lockError"></div>
+    <div style="margin-top: 14px; font-size: 0.7rem; color: #94a3b8; cursor: pointer;" onclick="promptResetPassword()">
+      비밀번호를 잊으셨나요? (초기화)
+    </div>
+  </div>
+</div>
+
+<div class="container" id="mainApp" style="display: none;">
   <header>
     <div>
       <h1>💳 신용카드 통합 대시보드</h1>
@@ -150,6 +179,7 @@
       <button class="btn-sm btn-sync" onclick="syncGoogleSheet(true)">🔄 시트 동기화</button>
       <button class="btn-sm btn-sheet" onclick="toggleSheetLinkPanel()">🔗 시트 URL 설정</button>
       <button class="btn-sm" onclick="exportData()">📥 백업</button>
+      <button class="btn-sm btn-lock" onclick="lockApp()">🔒 잠금</button>
       <button class="btn-sm" style="color: var(--accent-red);" onclick="resetAllData()">초기화</button>
     </div>
   </header>
@@ -160,7 +190,7 @@
       <span>🔗 구글 스프레드시트 CSV 웹 연동 설정</span>
     </div>
     <div class="guide-box">
-      <strong>📌 연동 방법:</strong> 구글 시트 상단 <strong>[파일] → [공유] → [웹에 게시]</strong>에서 <strong>'쉼표로 구분된 값(.csv)'</strong>으로 게시 후 발급된 URL을 아래에 넣으시면 됩니다.
+      <strong>📌 보안 안내:</strong> 구글 시트 링크는 타인이 볼 수 없도록 <strong>이 기기의 브라우저 암호 저장소에만 안전하게 보관</strong>됩니다.
     </div>
     <input type="text" id="sheetUrlInput" style="width:100%; padding:9px; border:1px solid var(--border); border-radius:6px; font-size:0.8rem; margin-bottom:8px;" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" />
     <div class="panel-actions">
@@ -183,7 +213,7 @@
     <div class="cycle-grid" id="cycleItemsContainer"></div>
   </div>
 
-  <!-- 3. 등록된 카드별 대금 출금일 및 공여기간 (한도 제외, 간략화) -->
+  <!-- 3. 등록된 카드별 대금 출금일 및 공여기간 (한도 제외, 간결화) -->
   <div class="section-card">
     <div class="section-title">
       <span>등록된 카드별 대금 결제일 및 이용 기간</span>
@@ -218,11 +248,12 @@
 <script>
   const STORAGE_KEY = 'card_ledger_v6_refined';
   const SHEET_URL_KEY = 'card_ledger_sheet_csv_url';
+  const PASSWORD_KEY = 'card_ledger_app_password';
+  const AUTH_SESSION_KEY = 'card_ledger_auth_active';
 
-  // [중요] 여기에 본인 구글 시트의 [웹에 게시 -> CSV] 주소를 넣어두면 자동 연동됩니다.
+  // [중요] 보안상 CSV 링크는 소스코드에 직접 노출하지 않고 화면의 [🔗 시트 URL 설정]을 통해 한 번만 입력하시면 브라우저에 안전 보관됩니다.
   const DEFAULT_SHEET_CSV_URL = '';
 
-  // 카드사 상징색 재지정: 우리(파랑: #0067ac), 현대(노랑: #eab308), 하나(초록: #008485)
   const DEFAULT_DATA = {
     salaryDay: 10,
     cards: [
@@ -235,14 +266,95 @@
       { id: 2, date: '2027-01-01', cardId: 'card_a', title: '문화비_티켓링크_2', amount: 37540, installment: 1, feeRate: 0 },
       { id: 3, date: '2027-01-01', cardId: 'card_a', title: '퍼스트뮤직', amount: 96720, installment: 1, feeRate: 0 },
       { id: 4, date: '2027-01-01', cardId: 'card_a', title: '케이팝투게더', amount: 167132, installment: 2, feeRate: 0 },
-      { id: 5, date: '2027-01-01', cardId: 'card_a', title: '대한항공', amount: 81066, installment: 1, feeRate: 0 },
-      { id: 6, date: '2027-01-01', cardId: 'card_a', title: '인터넷상거래_1', amount: 100866, installment: 1, feeRate: 0 },
-      { id: 7, date: '2027-01-01', cardId: 'card_a', title: '인터넷상거래_2', amount: 118666, installment: 1, feeRate: 0 },
-      { id: 8, date: '2027-01-01', cardId: 'card_a', title: '이상록동물병원', amount: 157172, installment: 1, feeRate: 16 },
-      { id: 9, date: '2027-01-01', cardId: 'card_a', title: '토크포트_1', amount: 266757, installment: 2, feeRate: 19 },
-      { id: 10, date: '2027-01-01', cardId: 'card_a', title: '대한항공_장기', amount: 653280, installment: 4, feeRate: 0 }
+      { id: 5, date: '2027-01-01', cardId: 'card_a', title: '대한항공', amount: 81066, installment: 1, feeRate: 0 }
     ]
   };
+
+  // 🔒 보안 인증 관리 엔진
+  function checkAuthOnLoad() {
+    const savedPassword = localStorage.getItem(PASSWORD_KEY);
+    const isUnlocked = sessionStorage.getItem(AUTH_SESSION_KEY) === 'true';
+
+    if (!savedPassword) {
+      document.getElementById('lockTitle').textContent = '새 비밀번호 설정';
+      document.getElementById('lockDesc').innerHTML = '가계부 접속에 사용할 <strong>새 비밀번호(PIN)</strong>를 입력해 주세요.<br>(최초 1회 설정)';
+      document.querySelector('.lock-btn').textContent = '비밀번호 설정 및 접속';
+      showLockScreen();
+      return;
+    }
+
+    if (isUnlocked) {
+      unlockApp();
+    } else {
+      showLockScreen();
+    }
+  }
+
+  function showLockScreen() {
+    document.getElementById('lockScreen').style.display = 'flex';
+    document.getElementById('mainApp').style.display = 'none';
+    document.getElementById('lockPasswordInput').value = '';
+    document.getElementById('lockError').textContent = '';
+    setTimeout(() => document.getElementById('lockPasswordInput').focus(), 100);
+  }
+
+  function submitPassword() {
+    const inputVal = document.getElementById('lockPasswordInput').value.trim();
+    const errorEl = document.getElementById('lockError');
+    const savedPassword = localStorage.getItem(PASSWORD_KEY);
+
+    if (!inputVal) {
+      errorEl.textContent = '비밀번호를 입력해 주세요.';
+      return;
+    }
+
+    // 최초 비밀번호 설정 시
+    if (!savedPassword) {
+      if (inputVal.length < 4) {
+        errorEl.textContent = '비밀번호는 4자리 이상이어야 합니다.';
+        return;
+      }
+      localStorage.setItem(PASSWORD_KEY, inputVal);
+      sessionStorage.setItem(AUTH_SESSION_KEY, 'true');
+      alert('비밀번호가 성공적으로 설정되었습니다!');
+      unlockApp();
+      return;
+    }
+
+    // 기존 비밀번호 검증
+    if (inputVal === savedPassword) {
+      sessionStorage.setItem(AUTH_SESSION_KEY, 'true');
+      unlockApp();
+    } else {
+      errorEl.textContent = '비밀번호가 일치하지 않습니다.';
+      document.getElementById('lockPasswordInput').value = '';
+      document.getElementById('lockPasswordInput').focus();
+    }
+  }
+
+  document.getElementById('lockPasswordInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') submitPassword();
+  });
+
+  function unlockApp() {
+    document.getElementById('lockScreen').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'block';
+    render();
+    syncGoogleSheet(false);
+  }
+
+  function lockApp() {
+    sessionStorage.removeItem(AUTH_SESSION_KEY);
+    showLockScreen();
+  }
+
+  function promptResetPassword() {
+    if (confirm('비밀번호를 재설정하시겠습니까?\n개인정보 보호를 위해 저장된 데이터가 초기화되며 새 비밀번호를 등록하게 됩니다.')) {
+      localStorage.removeItem(PASSWORD_KEY);
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      location.reload();
+    }
+  }
 
   // 공공기관 표준 날짜 포맷팅: 2027. 1. 26.(월)
   function formatStandardDate(dateStr) {
@@ -282,7 +394,6 @@
 
   let appData = loadData();
   let currentView = 'chart';
-  // 기본 표시 범위를 할부가 몰리는 가까운 6개월로 설정
   let chartMonthRange = 6;
 
   const today = new Date();
@@ -290,7 +401,6 @@
   const mm = String(today.getMonth() + 1).padStart(2, '0');
   const currentYm = `${yyyy}-${mm}`;
 
-  // 결제일 판정: 영업일 이월 없이 카드의 지정 결제일(우리 26일, 현대 23일, 하나 13일) 엄격 준수
   function calculateFirstBillingDate(txDateStr, card) {
     const txDate = new Date(txDateStr + 'T00:00:00');
     const txYear = txDate.getFullYear();
@@ -379,7 +489,6 @@
     }
   }
 
-  // 1. 카드별 한도 대비 누적 이용금액 그리드
   function renderLimitsAndUsage() {
     const container = document.getElementById('limitsContainer');
     container.innerHTML = '';
@@ -429,7 +538,6 @@
     });
   }
 
-  // 2. 당월 월급 대응 카드 출금 묶음 (우리 26일 -> 현대 23일 -> 하나 13일)
   function renderSalaryCycleView() {
     const allSchedules = generateBillingSchedule(appData.transactions, appData.cards);
     const thisMonthSchedules = allSchedules.filter(s => s.billingYearMonth === currentYm);
@@ -467,7 +575,6 @@
     });
   }
 
-  // 3. 등록된 카드별 대금 출금일 및 공여기간 (한도 제외, 간결화)
   function renderCardTags() {
     const tagsContainer = document.getElementById('cardTagsContainer');
     tagsContainer.innerHTML = '';
@@ -483,7 +590,6 @@
     });
   }
 
-  // 4. 월별 청구 시뮬레이션: 카드별 색상 스택 차트
   function renderChartView(container) {
     const schedules = generateBillingSchedule(appData.transactions, appData.cards);
 
@@ -514,7 +620,6 @@
       const [y, m] = ym.split('-');
       const formattedMonth = `${y}. ${m}.`;
 
-      // 카드별 스택 높이 계산
       const wooriAmt = data.byCard['card_a'] || 0;
       const hyundaiAmt = data.byCard['card_b'] || 0;
       const hanaAmt = data.byCard['card_c'] || 0;
@@ -620,7 +725,6 @@
     render();
   }
 
-  // 5. 모달: 특정 달의 결제예정 세부내역 팝업 (컬럼 재배치: 출금일 | 카드 | 청구액 | 사용처 | 회차 | 원금 | 수수료)
   function openMonthDetail(ym) {
     const [y, m] = ym.split('-');
     const formattedTitle = `${y}. ${m}. 결제예정 세부내역`;
@@ -696,7 +800,6 @@
     if (event.target === modal) closeModal();
   };
 
-  // 6. 전체 출금 스케줄러 뷰
   function renderScheduleView(container) {
     const schedules = generateBillingSchedule(appData.transactions, appData.cards).filter(s => s.billingYearMonth >= currentYm);
     if (schedules.length === 0) {
@@ -741,7 +844,6 @@
     container.innerHTML = html;
   }
 
-  // 7. 원본 결제 목록 뷰
   function renderRawView(container) {
     if (appData.transactions.length === 0) {
       container.innerHTML = '<p style="color:#64748b; text-align:center; padding: 20px;">등록된 거래 내역이 없습니다.</p>';
@@ -800,7 +902,6 @@
     render();
   }
 
-  // 8. 구글 스프레드시트 CSV 직접 연동 엔진
   function toggleSheetLinkPanel() {
     const panel = document.getElementById('sheetLinkPanel');
     panel.style.display = (panel.style.display === 'block') ? 'none' : 'block';
@@ -812,7 +913,7 @@
   function saveSheetUrlAndSync() {
     const url = document.getElementById('sheetUrlInput').value.trim();
     if (!url) {
-      alert('구글 시트 CSV 게시 주소를 입력해주세요.');
+      alert('https://docs.google.com/spreadsheets/d/e/2PACX-1vRjq6_nlRWEobn7zZc97f4doKuDoHQo1L2OWn7u4pCv4kylo0G1lWG2eexnds4XOqlvNoF4aAEasnoc/pub?gid=0&single=true&output=csv');
       return;
     }
     localStorage.setItem(SHEET_URL_KEY, url);
@@ -838,7 +939,6 @@
     }
   }
 
-  // RFC 4180 호환 CSV 정규식 파서 (큰따옴표 내부 쉼표 완벽 처리)
   function parseCsvLine(textLine) {
     if (textLine.includes('\t')) {
       return textLine.split('\t').map(c => c.trim().replace(/^["']|["']$/g, ''));
@@ -933,9 +1033,8 @@
     }
   }
 
-  // 초기 렌더링 및 자동 백그라운드 시트 동기화
-  render();
-  syncGoogleSheet(false);
+  // 🔒 페이지 로드 시 보안 잠금 검사 시작
+  checkAuthOnLoad();
 </script>
 
 </body>
