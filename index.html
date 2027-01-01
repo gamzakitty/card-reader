@@ -206,16 +206,16 @@
 <script>
   const STORAGE_KEY = 'card_ledger_v2_advanced';
 
-  // 1. 기본 데이터 스키마 정의 (카드 정보 및 거래 내역)
+  // 1. 사용자 맞춤 기본 데이터 스키마 정의 (우리카드, 현대카드, 하나카드)
   const DEFAULT_DATA = {
     cards: [
-      { id: 'card_a', name: '현대카드 M', payDay: 14, periodType: 'PREV_MONTH_FULL', periodDesc: '전월 1일 ~ 전월 말일', color: '#4f46e5' },
-      { id: 'card_b', name: '신한카드 Mr.Life', payDay: 25, periodType: 'SPLIT_12_11', periodDesc: '전월 12일 ~ 당월 11일', color: '#0284c7' },
-      { id: 'card_c', name: '삼성카드 iD', payDay: 1, periodType: 'SPLIT_17_16', periodDesc: '전전월 17일 ~ 전월 16일', color: '#16a34a' }
+      { id: 'card_a', name: '우리카드', payDay: 26, periodType: 'SPLIT_13_12', periodDesc: '전월 13일 ~ 당월 12일', color: '#4f46e5' },
+      { id: 'card_b', name: '현대카드', payDay: 23, periodType: 'SPLIT_10_9', periodDesc: '전월 10일 ~ 당월 9일', color: '#0284c7' },
+      { id: 'card_c', name: '하나카드', payDay: 13, periodType: 'PREV_MONTH_FULL', periodDesc: '전월 1일 ~ 전월 말일', color: '#16a34a' }
     ],
     transactions: [
       { id: 1, date: '2027-01-05', cardId: 'card_a', title: '온라인 전자기기', amount: 600000, installment: 3, feeRate: 0 },
-      { id: 2, date: '2027-01-15', cardId: 'card_b', title: '백화점 의류 구매 (유이자)', amount: 480000, installment: 4, feeRate: 12.5 },
+      { id: 2, date: '2027-01-11', cardId: 'card_b', title: '백화점 의류 구매 (유이자)', amount: 480000, installment: 4, feeRate: 12.5 },
       { id: 3, date: '2027-01-20', cardId: 'card_c', title: '대형마트 장보기', amount: 150000, installment: 1, feeRate: 0 },
       { id: 4, date: '2027-02-02', cardId: 'card_a', title: '호텔 숙박 예약', amount: 350000, installment: 1, feeRate: 0 }
     ]
@@ -241,7 +241,7 @@
   const mm = String(today.getMonth() + 1).padStart(2, '0');
   const dd = String(today.getDate()).padStart(2, '0');
 
-  // 2. 카드별 이용기간 기준 첫 청구일 계산 함수
+  // 2. 카드별 이용기간 기준 첫 청구일 계산 함수 (사용자 설정 매핑 완비)
   function calculateFirstBillingDate(txDateStr, card) {
     const txDate = new Date(txDateStr);
     const txYear = txDate.getFullYear();
@@ -252,14 +252,14 @@
     let billingMonth = txMonth;
 
     if (card.periodType === 'PREV_MONTH_FULL') {
-      // 결제일 14일: 전월 1일 ~ 말일 결제건은 익월(다음달) 14일 청구
+      // 하나카드 (결제일 13일): 전월 1일 ~ 말일 결제건은 익월(다음달) 13일 청구
       billingMonth = txMonth + 1;
-    } else if (card.periodType === 'SPLIT_12_11') {
-      // 결제일 25일: 전월 12일 ~ 당월 11일 결제건은 당월 25일, 12일 이후는 익월 25일 청구
-      billingMonth = (txDay <= 11) ? txMonth : txMonth + 1;
-    } else if (card.periodType === 'SPLIT_17_16') {
-      // 결제일 1일: 전전월 17일 ~ 전월 16일 결제건은 당월 1일, 17일 이후는 익월 1일 청구
-      billingMonth = (txDay <= 16) ? txMonth + 1 : txMonth + 2;
+    } else if (card.periodType === 'SPLIT_13_12') {
+      // 우리카드 (결제일 26일): 전월 13일 ~ 당월 12일 결제건은 당월 26일 청구, 13일 이후는 익월 26일 청구
+      billingMonth = (txDay <= 12) ? txMonth : txMonth + 1;
+    } else if (card.periodType === 'SPLIT_10_9') {
+      // 현대카드 (결제일 23일): 전월 10일 ~ 당월 9일 결제건은 당월 23일 청구, 10일 이후는 익월 23일 청구
+      billingMonth = (txDay <= 9) ? txMonth : txMonth + 1;
     } else {
       billingMonth = txMonth + 1;
     }
@@ -381,11 +381,10 @@
     }
   }
 
-  // 5. [신규 기능] 1월, 2월, 3월, 4월... 월별 청구액 시각화 차트 및 표
+  // 5. 1월, 2월, 3월, 4월... 월별 청구액 시각화 차트 및 표
   function renderChartView(container) {
     const schedules = generateBillingSchedule(appData.transactions, appData.cards);
-    
-    // 월별 데이터 집계
+
     const monthlyMap = {};
     schedules.forEach(item => {
       const ym = item.billingYearMonth;
@@ -406,7 +405,6 @@
 
     const maxTotal = Math.max(...months.map(m => monthlyMap[m].total), 1);
 
-    // 차트 막대 HTML 생성
     let barsHtml = '';
     months.forEach(ym => {
       const data = monthlyMap[ym];
@@ -426,7 +424,6 @@
       `;
     });
 
-    // 상세 표 HTML 생성
     let tableRows = '';
     months.forEach(ym => {
       const data = monthlyMap[ym];
