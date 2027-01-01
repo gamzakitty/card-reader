@@ -77,9 +77,11 @@
     .cycle-title { font-size: 0.92rem; font-weight: 700; color: #581c87; display: flex; align-items: center; gap: 6px; }
     .cycle-total { font-size: 1.15rem; font-weight: 800; color: var(--accent-red); white-space: nowrap; }
     .cycle-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
-    .cycle-item { background: white; border-radius: 8px; padding: 11px 13px; border: 1px solid #f3e8ff; display: flex; flex-direction: column; gap: 3px; }
+    .cycle-item { background: white; border-radius: 8px; padding: 11px 13px; border: 1px solid #f3e8ff; display: flex; flex-direction: column; gap: 3px; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s; position: relative; }
+    .cycle-item:hover { transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(88, 28, 135, 0.12); border-color: #d8b4fe; }
     .cycle-item-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 600; }
-    .cycle-item-amount { font-size: 1.08rem; font-weight: 800; }
+    .cycle-item-amount { font-size: 1.08rem; font-weight: 800; display: flex; align-items: center; justify-content: space-between; }
+    .cycle-item-amount .click-hint { font-size: 0.68rem; font-weight: 600; color: var(--primary); background: #eff6ff; padding: 1px 6px; border-radius: 4px; border: 1px solid #bfdbfe; }
     .cycle-item-date { font-size: 0.74rem; color: var(--text-muted); }
     .cycle-item-period { font-size: 0.71rem; color: #6b21a8; background: #fdf4ff; padding: 2px 6px; border-radius: 4px; margin-top: 2px; display: inline-block; font-weight: 600; }
 
@@ -223,7 +225,7 @@
   </div>
 </div>
 
-<!-- 월별 상세 내역 팝업 모달 -->
+<!-- 월별/카드별 상세 내역 팝업 모달 -->
 <div class="modal-overlay" id="detailModal">
   <div class="modal-content">
     <div class="modal-header">
@@ -358,7 +360,6 @@
 
   // 💡 당월 결제일에 따른 실제 이용 공여기간 자동 계산 함수 (1월, 2월... 월 바뀜 자동 대응)
   function calculateCurrentPeriodDesc(periodType, year, month) {
-    // month: 1 ~ 12
     const curMonth = month;
     const prevDate = new Date(year, month - 2, 1);
     const prevMonth = prevDate.getMonth() + 1;
@@ -565,12 +566,15 @@
       const dynamicPeriodDesc = calculateCurrentPeriodDesc(card.periodType, yyyy, curMonthNum);
 
       const itemHtml = `
-        <div class="cycle-item">
+        <div class="cycle-item" onclick="openCardMonthDetail('${card.id}', '${currentYm}')" title="클릭하여 ${card.name} 이번 달 세부 결제내역 확인">
           <div class="cycle-item-top">
             <span style="color:${card.color}; font-weight:700;">${card.name}</span>
             <span style="font-size:0.72rem; color:#64748b;">결제일: 매월 ${card.payDay}일</span>
           </div>
-          <div class="cycle-item-amount">${cardTotal.toLocaleString()}원</div>
+          <div class="cycle-item-amount">
+            <span>${cardTotal.toLocaleString()}원</span>
+            <span class="click-hint">세부내역 보기 ❯</span>
+          </div>
           <div class="cycle-item-date">
             출금 예정: <strong>${formattedDate}</strong>
           </div>
@@ -718,6 +722,7 @@
     render();
   }
 
+  // 특정 월의 전체 세부내역 모달 오픈
   function openMonthDetail(ym) {
     const [y, m] = ym.split('-');
     const formattedTitle = `${y}. ${m}. 결제예정 세부내역`;
@@ -725,31 +730,58 @@
 
     const allSchedules = generateBillingSchedule(appData.transactions, appData.cards);
     const targetSchedules = allSchedules.filter(s => s.billingYearMonth === ym);
+    renderModalWithSchedules(targetSchedules);
+  }
 
-    let totalAmount = targetSchedules.reduce((sum, s) => sum + s.amount, 0);
-    let totalPrincipal = targetSchedules.reduce((sum, s) => sum + s.principal, 0);
-    let totalFee = targetSchedules.reduce((sum, s) => sum + s.fee, 0);
+  // 💡 특정 카드의 당월 세부내역 모달 오픈
+  function openCardMonthDetail(cardId, ym) {
+    const card = appData.cards.find(c => c.id === cardId);
+    if (!card) return;
+
+    const [y, m] = ym.split('-');
+    const formattedTitle = `${y}. ${m}. ${card.name} 결제예정 세부내역`;
+    document.getElementById('modalTitle').innerHTML = `
+      <span style="display:inline-flex; align-items:center; gap:6px;">
+        <span class="card-dot" style="background:${card.color};"></span>
+        ${formattedTitle}
+      </span>
+    `;
+
+    const allSchedules = generateBillingSchedule(appData.transactions, appData.cards);
+    const targetSchedules = allSchedules.filter(s => s.billingYearMonth === ym && s.cardId === cardId);
+    renderModalWithSchedules(targetSchedules);
+  }
+
+  // 세부내역 모달 렌더링 공통 함수
+  function renderModalWithSchedules(schedules) {
+    let totalAmount = schedules.reduce((sum, s) => sum + s.amount, 0);
+    let totalPrincipal = schedules.reduce((sum, s) => sum + s.principal, 0);
+    let totalFee = schedules.reduce((sum, s) => sum + s.fee, 0);
 
     let rowsHtml = '';
-    targetSchedules.forEach(item => {
-      const compactDate = formatCompactDate(item.billingDate);
-      rowsHtml += `
-        <tr class="${item.bgClass}">
-          <td style="font-weight:700; white-space:nowrap;">${compactDate}</td>
-          <td style="white-space:nowrap; font-weight:700; color:${item.cardColor};">${item.cardName}</td>
-          <td style="text-align:right; font-weight:800; white-space:nowrap; color:var(--text);">${item.amount.toLocaleString()}원</td>
-          <td style="white-space:nowrap; max-width:140px; overflow:hidden; text-overflow:ellipsis;">${item.title}</td>
-          <td style="white-space:nowrap;"><span class="badge ${item.installmentMonths > 1 ? 'badge-installment' : 'badge-single'}">${item.roundInfo}</span></td>
-          <td style="text-align:right; white-space:nowrap; color:#475569;">${item.principal.toLocaleString()}원</td>
-          <td style="text-align:right; white-space:nowrap; color:#ca8a04;">${item.fee > 0 ? `+${item.fee.toLocaleString()}원` : '-'}</td>
-        </tr>
-      `;
-    });
+    if (schedules.length === 0) {
+      rowsHtml = `<tr><td colspan="7" style="text-align:center; padding:20px; color:#64748b;">해당 조건의 결제 예정 내역이 없습니다.</td></tr>`;
+    } else {
+      schedules.forEach(item => {
+        const compactDate = formatCompactDate(item.billingDate);
+        rowsHtml += `
+          <tr class="${item.bgClass}">
+            <td style="font-weight:700; white-space:nowrap;">${compactDate}</td>
+            <td style="white-space:nowrap; font-weight:700; color:${item.cardColor};">${item.cardName}</td>
+            <td style="text-align:right; font-weight:800; white-space:nowrap; color:var(--text);">${item.amount.toLocaleString()}원</td>
+            <td style="white-space:nowrap; max-width:140px; overflow:hidden; text-overflow:ellipsis;">${item.title}</td>
+            <td style="white-space:nowrap;"><span class="badge ${item.installmentMonths > 1 ? 'badge-installment' : 'badge-single'}">${item.roundInfo}</span></td>
+            <td style="text-align:right; white-space:nowrap; color:#475569;">${item.principal.toLocaleString()}원</td>
+            <td style="text-align:right; white-space:nowrap; color:#ca8a04;">${item.fee > 0 ? `+${item.fee.toLocaleString()}원` : '-'}</td>
+          </tr>
+        `;
+      });
+    }
 
     document.getElementById('modalBody').innerHTML = `
       <div style="background:#f8fafc; border-radius:8px; padding:10px 14px; margin-bottom:12px; display:flex; justify-content:space-around; text-align:center;">
         <div>
-          <div style="font-size:0.7rem; color:#64748b;">해당 월 총 출금액</div>
+          <div style="font-size:0.7rem; color:#64748b;">해당 내역 총 출금액</div>
           <div style="font-size:1.1rem; font-weight:800; color:var(--accent-red); white-space:nowrap;">${totalAmount.toLocaleString()}원</div>
         </div>
         <div>
