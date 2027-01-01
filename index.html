@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>신용카드 다중 결제일·유이자 할부 청구 시각화 가계부</title>
+  <title>신용카드 다중 결제일·유이자할부 가계부 (단일 파일 버전)</title>
   <style>
     :root {
       --primary: #4f46e5;
@@ -29,7 +29,6 @@
     .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn-sm { padding: 7px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: white; color: var(--text); transition: all 0.2s; }
     .btn-sm:hover { background: #f1f5f9; }
-    .btn-sm.active { background: #e0e7ff; color: var(--primary); border-color: #c7d2fe; }
     .btn-sheet { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
     .btn-sheet:hover { background: #d1fae5; }
 
@@ -41,7 +40,7 @@
     .stat-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
 
     .section-card { background: var(--card-bg); border-radius: 12px; padding: 22px; border: 1px solid var(--border); margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
-    .section-title { font-size: 1.08rem; font-weight: 600; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .section-title { font-size: 1.08rem; font-weight: 600; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 
     /* 카드 태그 목록 */
     .card-tags { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -49,7 +48,7 @@
     .card-dot { width: 10px; height: 10px; border-radius: 50%; }
 
     /* 입력 폼 */
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 12px; align-items: flex-end; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; align-items: flex-end; }
     .form-group { display: flex; flex-direction: column; gap: 4px; }
     label { font-size: 0.8rem; font-weight: 600; color: #334155; }
     input, select, textarea { padding: 9px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.88rem; outline: none; transition: border-color 0.2s; background: white; }
@@ -71,27 +70,30 @@
     .badge-installment { background: #fee2e2; color: var(--accent-red); }
     .badge-single { background: #dcfce7; color: var(--accent-green); }
     .badge-fee { background: #fef3c7; color: #b45309; }
+    .badge-delayed { background: #ffedd5; color: #c2410c; margin-left: 4px; font-size: 0.7rem; }
     .btn-delete { background: #fee2e2; color: #ef4444; border: none; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; cursor: pointer; }
     .btn-delete:hover { background: #fecaca; }
 
-    /* 월별 차트 시각화 UI */
-    .chart-container { margin-bottom: 24px; padding: 16px; background: #fafafa; border-radius: 10px; border: 1px solid var(--border); }
-    .chart-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 16px; color: #1e293b; display: flex; justify-content: space-between; }
-    .chart-bars { display: flex; gap: 16px; align-items: flex-end; height: 180px; padding-top: 20px; }
-    .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
-    .bar-wrapper { width: 100%; max-width: 48px; background: #e2e8f0; border-radius: 6px 6px 0 0; position: relative; display: flex; flex-direction: column-reverse; overflow: hidden; }
-    .bar-principal { width: 100%; background: var(--primary); transition: height 0.4s ease; }
-    .bar-fee { width: 100%; background: var(--accent-amber); transition: height 0.4s ease; }
+    /* 월별 차트 시각화 및 가로 스크롤 UI */
+    .chart-card { margin-bottom: 24px; padding: 16px; background: #fafafa; border-radius: 10px; border: 1px solid var(--border); }
+    .chart-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .chart-scroll-box { width: 100%; overflow-x: auto; overflow-y: hidden; padding-bottom: 12px; border-radius: 8px; }
+    .chart-bars-track { display: flex; gap: 18px; align-items: flex-end; height: 180px; padding-top: 25px; min-width: max-content; }
+    .chart-col { min-width: 48px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+    .bar-wrapper { width: 42px; background: #e2e8f0; border-radius: 6px 6px 0 0; position: relative; display: flex; flex-direction: column-reverse; overflow: hidden; }
+    .bar-principal { width: 100%; background: var(--primary); transition: height 0.3s ease; }
+    .bar-fee { width: 100%; background: var(--accent-amber); transition: height 0.3s ease; }
     .bar-label-amount { font-size: 0.72rem; font-weight: 700; color: #1e293b; margin-bottom: 4px; text-align: center; }
-    .bar-label-month { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); margin-top: 8px; }
-    .chart-legend { display: flex; gap: 16px; justify-content: flex-end; font-size: 0.78rem; margin-top: 12px; }
+    .bar-label-month { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin-top: 8px; white-space: nowrap; }
+    .chart-legend { display: flex; gap: 16px; justify-content: flex-end; font-size: 0.78rem; margin-top: 8px; }
     .legend-item { display: flex; align-items: center; gap: 6px; }
     .legend-box { width: 12px; height: 12px; border-radius: 3px; }
 
     /* 패널 공통 */
     .expand-panel { display: none; margin-bottom: 24px; }
-    .json-textarea { width: 100%; height: 220px; font-family: monospace; font-size: 0.85rem; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #0f172a; color: #f8fafc; line-height: 1.4; outline: none; }
-    .csv-textarea { width: 100%; height: 200px; font-family: monospace; font-size: 0.85rem; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #ffffff; color: var(--text); line-height: 1.5; outline: none; }
+    .json-textarea, .csv-textarea { width: 100%; height: 220px; font-family: monospace; font-size: 0.85rem; padding: 12px; border: 1px solid var(--border); border-radius: 8px; line-height: 1.4; outline: none; }
+    .json-textarea { background: #0f172a; color: #f8fafc; }
+    .csv-textarea { background: #ffffff; color: var(--text); }
     .panel-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
     .guide-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; font-size: 0.82rem; color: #166534; }
   </style>
@@ -101,8 +103,8 @@
 <div class="container">
   <header>
     <div>
-      <h1>💳 신용카드 결제일·유이자할부 청구 통합 가계부</h1>
-      <p class="subtitle">우리카드(26일), 현대카드(23일), 하나카드(13일) 기준 청구 스케줄 시뮬레이션</p>
+      <h1>💳 신용카드 통합 관리 가계부</h1>
+      <p class="subtitle">우리카드(26일), 현대카드(23일), 하나카드(13일) | 공휴일 익일영업일 이월 및 장기할부 스크롤 지원</p>
     </div>
     <div class="btn-group">
       <button class="btn-sm btn-sheet" onclick="toggleCsvEditor()">📋 엑셀/스프레드시트 붙여넣기</button>
@@ -114,32 +116,27 @@
     </div>
   </header>
 
-  <!-- 1. 엑셀 / 스프레드시트 텍스트 붙여넣기 패널 (CSV & TSV 자동 변환기) -->
+  <!-- 엑셀 / 스프레드시트 붙여넣기 패널 -->
   <div id="csvEditorPanel" class="section-card expand-panel">
     <div class="section-title">
-      <span>📊 엑셀/스프레드시트 표 그대로 붙여넣기 (CSV/TSV)</span>
-      <span style="font-size:0.8rem; font-weight:normal; color:var(--text-muted);">엑셀에서 셀 범위를 복사해서 붙여넣으면 즉시 인식합니다.</span>
+      <span>📊 엑셀/스프레드시트 표 붙여넣기</span>
+      <span style="font-size:0.8rem; font-weight:normal; color:var(--text-muted);">엑셀에서 셀들을 복사해서 바로 붙여넣으세요.</span>
     </div>
     <div class="guide-box">
-      <strong>💡 입력 가이드:</strong> 엑셀이나 구글 시트에서 열 순서를 맞춰 작성한 뒤 그대로 복사(`Ctrl+C` / `Cmd+C`)해서 붙여넣으세요.<br/>
-      <strong>컬럼 순서:</strong> <code>날짜</code> | <code>카드명</code> | <code>사용처</code> | <code>금액</code> | <code>할부개월</code> | <code>수수료율(%)</code><br/>
-      <strong>예시:</strong> <code>2027-01-15	우리카드	노트북 구매	900000	3	0</code> (구분자는 탭 또는 쉼표 자동 지원)
+      <strong>💡 컬럼 순서:</strong> <code>날짜</code> | <code>카드명</code> | <code>사용처</code> | <code>금액</code> | <code>할부개월</code> | <code>수수료율(%)</code><br/>
+      <strong>예시:</strong> <code>2027-01-10	우리카드	카메라 렌즈	3000000	60	0</code> (탭/쉼표 구분 자동 지원)
     </div>
-    <textarea id="csvInput" class="csv-textarea" placeholder="날짜	카드명	사용처	금액	할부	수수료율
-2027-01-05	우리카드	온라인 가전	600000	3	0
-2027-01-11	현대카드	백화점 쇼핑	480000	4	12.5
-2027-01-20	하나카드	마트 장보기	150000	1	0"></textarea>
+    <textarea id="csvInput" class="csv-textarea" placeholder="날짜	카드명	사용처	금액	할부	수수료율"></textarea>
     <div class="panel-actions">
       <button class="btn-sm" onclick="toggleCsvEditor()">닫기</button>
       <button class="btn-primary" onclick="applyCsvData()">✨ 가계부 데이터로 일괄 변환 및 적용</button>
     </div>
   </div>
 
-  <!-- 2. JSON 직접 편집 패널 -->
+  <!-- JSON 직접 편집 패널 -->
   <div id="jsonEditorPanel" class="section-card expand-panel">
     <div class="section-title">
-      <span>JSON 데이터 구조 (카드 설정 및 거래 내역)</span>
-      <span style="font-size:0.8rem; font-weight:normal; color:var(--text-muted);">개발자 또는 세부 설정용 원본 데이터</span>
+      <span>JSON 원본 데이터 편집</span>
     </div>
     <textarea id="jsonInput" class="json-textarea"></textarea>
     <div class="panel-actions">
@@ -148,36 +145,36 @@
     </div>
   </div>
 
-  <!-- 대시보드 요약 지표 -->
+  <!-- 요약 지표 카드 -->
   <div class="summary-grid">
     <div class="stat-card">
       <div class="stat-title">이번 달 실제 소비액 (사용일 기준)</div>
       <div class="stat-value" id="totalSpentMonth">0원</div>
-      <div class="stat-desc">결제일과 무관한 순수 이번 달 긁은 금액</div>
+      <div class="stat-desc">결제일과 무관한 순수 당월 소비 합계</div>
     </div>
     <div class="stat-card">
-      <div class="stat-title">돌아오는 가장 빠른 결제일</div>
+      <div class="stat-title">돌아오는 가장 빠른 통장 출금일</div>
       <div class="stat-value" id="nextPaymentDate" style="color: var(--accent-blue);">-</div>
       <div class="stat-desc" id="nextPaymentAmount">출금 예정: 0원</div>
     </div>
     <div class="stat-card">
-      <div class="stat-title">이번 달 통장 출금 예정액</div>
+      <div class="stat-title">이번 달 총 통장 출금액</div>
       <div class="stat-value" id="totalBillingThisMonth" style="color: var(--accent-red);">0원</div>
       <div class="stat-desc" id="thisMonthFeeSummary">원금 0원 + 수수료 0원</div>
     </div>
   </div>
 
-  <!-- 카드 등록 안내 -->
+  <!-- 등록 카드 정보 -->
   <div class="section-card">
     <div class="section-title">
-      <span>등록된 카드별 결제일 및 이용 기간 기준</span>
+      <span>등록된 카드별 대금 출금일 및 공여기간</span>
     </div>
     <div class="card-tags" id="cardTagsContainer"></div>
   </div>
 
-  <!-- 신규 거래 단건 입력 폼 -->
+  <!-- 단건 입력 폼 -->
   <div class="section-card">
-    <div class="section-title">새 결제 내역 1건 입력</div>
+    <div class="section-title">새 결제 내역 1건 등록</div>
     <form id="txForm" class="form-grid">
       <div class="form-group">
         <label for="txDate">사용 날짜</label>
@@ -189,50 +186,69 @@
       </div>
       <div class="form-group">
         <label for="txTitle">사용처 (품목)</label>
-        <input type="text" id="txTitle" placeholder="예: 전자기기" required />
+        <input type="text" id="txTitle" placeholder="예: 카메라 렌즈" required />
       </div>
       <div class="form-group">
-        <label for="txAmount">결제 원금 (원)</label>
-        <input type="number" id="txAmount" placeholder="300000" min="1" required />
+        <label for="txAmount">결제 금액 (원)</label>
+        <input type="number" id="txAmount" placeholder="3000000" min="1" required />
       </div>
       <div class="form-group">
-        <label for="txInstallment">할부 개월</label>
-        <select id="txInstallment" onchange="handleInstallmentChange()">
-          <option value="1">일시불</option>
-          <option value="2">2개월 할부</option>
-          <option value="3">3개월 할부</option>
-          <option value="5">5개월 할부</option>
-          <option value="6">6개월 할부</option>
-          <option value="10">10개월 할부</option>
-          <option value="12">12개월 할부</option>
-        </select>
+        <label for="txInstallment">할부 개월 (직접 입력 가능)</label>
+        <input type="number" id="txInstallment" placeholder="1 (일시불)" min="1" max="120" value="1" onchange="handleInstallmentChange()" required />
       </div>
       <div class="form-group">
-        <label for="txFeeRate">할부 수수료율 (%)</label>
+        <label for="txFeeRate">수수료율 (%)</label>
         <input type="number" id="txFeeRate" placeholder="0 (무이자)" min="0" max="30" step="0.1" value="0" />
       </div>
       <button type="submit" class="btn-primary">+ 내역 추가</button>
     </form>
   </div>
 
-  <!-- 탭 네비게이션 -->
+  <!-- 탭 메뉴 -->
   <div class="tabs">
-    <button class="tab-btn active" id="tabChartBtn" onclick="switchView('chart')">📊 월별 청구액 시각화 (1~4월+)</button>
+    <button class="tab-btn active" id="tabChartBtn" onclick="switchView('chart')">📊 월별 청구 시뮬레이션</button>
     <button class="tab-btn" id="tabScheduleBtn" onclick="switchView('schedule')">📅 상세 출금 스케줄러</button>
     <button class="tab-btn" id="tabSpentBtn" onclick="switchView('spent')">🛒 사용일 기준 월별 소비</button>
     <button class="tab-btn" id="tabRawBtn" onclick="switchView('raw')">📝 원본 결제 목록</button>
   </div>
 
-  <!-- 메인 뷰 출력 컨테이너 -->
+  <!-- 뷰 출력 영역 -->
   <div class="section-card">
     <div id="viewContainer"></div>
   </div>
 </div>
 
 <script>
-  const STORAGE_KEY = 'card_ledger_v2_advanced';
+  const STORAGE_KEY = 'card_ledger_v3_single';
 
-  // 1. 사용자 맞춤 기본 데이터 스키마 (우리카드, 현대카드, 하나카드)
+  // 한국 주요 공휴일 목록 (신정, 설날, 삼일절, 어린이날, 광복절, 추석, 개천절, 한글날, 성탄절 등)
+  const HOLIDAYS = [
+    '2026-01-01', '2026-02-16', '2026-02-17', '2026-02-18', '2026-03-01', '2026-05-05', '2026-05-24', '2026-06-06', '2026-08-15', '2026-09-24', '2026-09-25', '2026-09-26', '2026-10-03', '2026-10-09', '2026-12-25',
+    '2027-01-01', '2027-02-06', '2027-02-07', '2027-02-08', '2027-03-01', '2027-05-05', '2027-05-13', '2027-06-06', '2027-08-15', '2027-09-14', '2027-09-15', '2027-09-16', '2027-10-03', '2027-10-09', '2027-12-25',
+    '2028-01-01', '2028-01-26', '2028-01-27', '2028-01-28', '2028-03-01', '2028-05-05', '2028-06-06', '2028-08-15', '2028-10-03', '2028-10-09', '2028-12-25'
+  ];
+
+  // 주말 및 공휴일일 경우 다음 영업일(평일)로 이월시키는 함수
+  function getNextBusinessDay(date) {
+    let cur = new Date(date);
+    while (true) {
+      const dayOfWeek = cur.getDay(); // 0: 일요일, 6: 토요일
+      const yyyy = cur.getFullYear();
+      const mm = String(cur.getMonth() + 1).padStart(2, '0');
+      const dd = String(cur.getDate()).padStart(2, '0');
+      const dateStr = `${yyyy}-${mm}-${dd}`;
+
+      const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+      const isHoliday = HOLIDAYS.includes(dateStr);
+
+      if (!isWeekend && !isHoliday) {
+        return cur;
+      }
+      cur.setDate(cur.getDate() + 1); // 다음 날로 이동 후 재검사
+    }
+  }
+
+  // 사용자 기본 카드 세팅
   const DEFAULT_DATA = {
     cards: [
       { id: 'card_a', name: '우리카드', payDay: 26, periodType: 'SPLIT_13_12', periodDesc: '전월 13일 ~ 당월 12일', color: '#4f46e5' },
@@ -240,10 +256,10 @@
       { id: 'card_c', name: '하나카드', payDay: 13, periodType: 'PREV_MONTH_FULL', periodDesc: '전월 1일 ~ 전월 말일', color: '#16a34a' }
     ],
     transactions: [
-      { id: 1, date: '2027-01-05', cardId: 'card_a', title: '온라인 전자기기', amount: 600000, installment: 3, feeRate: 0 },
+      { id: 1, date: '2027-01-05', cardId: 'card_a', title: '카메라 렌즈 (장기할부)', amount: 3000000, installment: 60, feeRate: 0 },
       { id: 2, date: '2027-01-11', cardId: 'card_b', title: '백화점 의류 구매 (유이자)', amount: 480000, installment: 4, feeRate: 12.5 },
-      { id: 3, date: '2027-01-20', cardId: 'card_c', title: '대형마트 장보기', amount: 150000, installment: 1, feeRate: 0 },
-      { id: 4, date: '2027-02-02', cardId: 'card_a', title: '호텔 숙박 예약', amount: 350000, installment: 1, feeRate: 0 }
+      { id: 3, date: '2027-01-15', cardId: 'card_c', title: '대형마트 장보기', amount: 150000, installment: 1, feeRate: 0 },
+      { id: 4, date: '2027-01-28', cardId: 'card_a', title: '스마트폰 기기값 (장기할부)', amount: 1800000, installment: 24, feeRate: 0 }
     ]
   };
 
@@ -261,13 +277,14 @@
 
   let appData = loadData();
   let currentView = 'chart';
+  let chartMonthRange = 12; // 기본 차트 표시 개월 수: 향후 12개월 (장기 건은 스크롤/선택)
 
   const today = new Date();
   const yyyy = today.getFullYear();
   const mm = String(today.getMonth() + 1).padStart(2, '0');
   const dd = String(today.getDate()).padStart(2, '0');
 
-  // 2. 카드별 이용기간 기준 첫 청구일 계산 함수
+  // 카드별 이용기간 기준 첫 청구 원일자 계산
   function calculateFirstBillingDate(txDateStr, card) {
     const txDate = new Date(txDateStr);
     const txYear = txDate.getFullYear();
@@ -278,13 +295,10 @@
     let billingMonth = txMonth;
 
     if (card.periodType === 'PREV_MONTH_FULL') {
-      // 하나카드 (13일): 전월 1일 ~ 말일 결제건은 익월 13일 청구
       billingMonth = txMonth + 1;
     } else if (card.periodType === 'SPLIT_13_12') {
-      // 우리카드 (26일): 전월 13일 ~ 당월 12일 결제건 당월 26일 청구, 13일 이후 익월 26일 청구
       billingMonth = (txDay <= 12) ? txMonth : txMonth + 1;
     } else if (card.periodType === 'SPLIT_10_9') {
-      // 현대카드 (23일): 전월 10일 ~ 당월 9일 결제건 당월 23일 청구, 10일 이후 익월 23일 청구
       billingMonth = (txDay <= 9) ? txMonth : txMonth + 1;
     } else {
       billingMonth = txMonth + 1;
@@ -293,7 +307,7 @@
     return new Date(billingYear, billingMonth, card.payDay);
   }
 
-  // 3. 할부 스케줄 및 유이자 수수료 분할 계산 로직
+  // 할부 스케줄 생성 및 영업일 이월 계산
   function generateBillingSchedule(txList, cardList) {
     const schedules = [];
 
@@ -312,10 +326,18 @@
       const monthlyFee = months > 0 ? Math.floor(totalFee / months) : 0;
 
       for (let i = 0; i < months; i++) {
-        const billDate = new Date(firstBillDate.getFullYear(), firstBillDate.getMonth() + i, card.payDay);
+        // 정규 결제 기준일
+        const nominalDate = new Date(firstBillDate.getFullYear(), firstBillDate.getMonth() + i, card.payDay);
+        // 주말/공휴일 적용 실제 출금 영업일
+        const actualDate = getNextBusinessDay(nominalDate);
+
         const thisMonthPrincipal = (i === 0) ? baseMonthlyPrincipal + remainder : baseMonthlyPrincipal;
         const thisMonthFee = (i === 0) ? monthlyFee + (totalFee - (monthlyFee * months)) : monthlyFee;
         const thisMonthTotal = thisMonthPrincipal + thisMonthFee;
+
+        const nominalStr = nominalDate.toISOString().split('T')[0];
+        const actualStr = actualDate.toISOString().split('T')[0];
+        const isDelayed = (nominalStr !== actualStr);
 
         schedules.push({
           txId: tx.id,
@@ -323,14 +345,16 @@
           cardName: card.name,
           cardColor: card.color || '#4f46e5',
           payDay: card.payDay,
-          billingDate: billDate.toISOString().split('T')[0],
-          billingYearMonth: `${billDate.getFullYear()}-${String(billDate.getMonth() + 1).padStart(2, '0')}`,
-          roundInfo: months > 1 ? `${i + 1}/${months}회차` : '일시불',
+          nominalBillingDate: nominalStr,
+          billingDate: actualStr, // 실제 통장 출금일
+          billingYearMonth: `${actualDate.getFullYear()}-${String(actualDate.getMonth() + 1).padStart(2, '0')}`,
+          roundInfo: months > 1 ? `${i + 1}/${months}회` : '일시불',
           installmentMonths: months,
           principal: thisMonthPrincipal,
           fee: thisMonthFee,
           amount: thisMonthTotal,
-          txDate: tx.date
+          txDate: tx.date,
+          isDelayed: isDelayed
         });
       }
     });
@@ -338,7 +362,6 @@
     return schedules.sort((a, b) => new Date(a.billingDate) - new Date(b.billingDate));
   }
 
-  // 4. 화면 전체 렌더링
   function render() {
     renderCardTags();
     renderSummary();
@@ -364,14 +387,14 @@
     appData.cards.forEach(card => {
       const opt = document.createElement('option');
       opt.value = card.id;
-      opt.textContent = `${card.name} (매월 ${card.payDay}일 결제)`;
+      opt.textContent = `${card.name} (매월 ${card.payDay}일)`;
       cardSelect.appendChild(opt);
 
       const tag = document.createElement('div');
       tag.className = 'card-tag';
       tag.innerHTML = `
         <div class="card-dot" style="background: ${card.color || '#4f46e5'};"></div>
-        <strong>${card.name}</strong> | 대금 출금일: 매월 ${card.payDay}일 
+        <strong>${card.name}</strong> | 정규 결제일: 매월 ${card.payDay}일 (공휴일시 다음 영업일)
         <span style="color:#64748b; font-size:0.75rem;">(${card.periodDesc})</span>
       `;
       tagsContainer.appendChild(tag);
@@ -399,14 +422,14 @@
     const upcoming = allSchedules.find(s => s.billingDate >= todayStr);
     if (upcoming) {
       document.getElementById('nextPaymentDate').textContent = `${upcoming.billingDate} (${upcoming.cardName})`;
-      document.getElementById('nextPaymentAmount').textContent = `출금 예정: ${upcoming.amount.toLocaleString()}원 (원금 ${upcoming.principal.toLocaleString()} + 수수료 ${upcoming.fee.toLocaleString()})`;
+      document.getElementById('nextPaymentAmount').textContent = `출금 예정: ${upcoming.amount.toLocaleString()}원 ${upcoming.isDelayed ? '(공휴일 이월됨)' : ''}`;
     } else {
       document.getElementById('nextPaymentDate').textContent = '예정 없음';
       document.getElementById('nextPaymentAmount').textContent = '출금 예정: 0원';
     }
   }
 
-  // 5. 1월, 2월, 3월, 4월... 월별 청구액 시각화 차트 및 표
+  // 1. 월별 청구액 시각화 차트 (스크롤 박스 + 개월 수 선택 필터)
   function renderChartView(container) {
     const schedules = generateBillingSchedule(appData.transactions, appData.cards);
 
@@ -422,20 +445,22 @@
       monthlyMap[ym].byCard[item.cardName] = (monthlyMap[ym].byCard[item.cardName] || 0) + item.amount;
     });
 
-    const months = Object.keys(monthlyMap).sort();
-    if (months.length === 0) {
-      container.innerHTML = '<p style="color:#64748b; text-align:center; padding: 20px;">청구 예정 데이터가 없습니다.</p>';
+    const allMonths = Object.keys(monthlyMap).sort();
+    if (allMonths.length === 0) {
+      container.innerHTML = '<p style="color:#64748b; text-align:center; padding: 20px;">청구 예정 내역이 없습니다.</p>';
       return;
     }
 
-    const maxTotal = Math.max(...months.map(m => monthlyMap[m].total), 1);
+    // 선택된 범위(기본 12개월 또는 전체)만큼 슬라이스
+    const displayMonths = (chartMonthRange === 0) ? allMonths : allMonths.slice(0, chartMonthRange);
+    const maxTotal = Math.max(...displayMonths.map(m => monthlyMap[m].total), 1);
 
     let barsHtml = '';
-    months.forEach(ym => {
+    displayMonths.forEach(ym => {
       const data = monthlyMap[ym];
       const principalHeight = Math.round((data.principal / maxTotal) * 120);
       const feeHeight = Math.round((data.fee / maxTotal) * 120);
-      const displayMonth = ym.split('-')[1] + '월';
+      const displayMonth = ym.substring(2).replace('-', '/'); // "27/01" 형식
 
       barsHtml += `
         <div class="chart-col">
@@ -450,7 +475,7 @@
     });
 
     let tableRows = '';
-    months.forEach(ym => {
+    displayMonths.forEach(ym => {
       const data = monthlyMap[ym];
       const cardBreakdown = Object.entries(data.byCard)
         .map(([cName, amt]) => `${cName}: ${amt.toLocaleString()}원`)
@@ -468,12 +493,30 @@
     });
 
     container.innerHTML = `
-      <div class="chart-container">
-        <div class="chart-title">
-          <span>📈 향후 월별 청구 출금액 시뮬레이션 (원금 + 할부 수수료)</span>
-          <span style="font-size:0.8rem; color:var(--text-muted);">총 ${months.length}개월 분석됨</span>
+      <div class="chart-card">
+        <div class="chart-controls">
+          <div>
+            <strong style="font-size:0.95rem;">📈 향후 월별 청구 출금액 시뮬레이션</strong>
+            <span style="font-size:0.8rem; color:var(--text-muted); margin-left:8px;">(총 ${allMonths.length}개월 중 ${displayMonths.length}개월 표시)</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <label style="font-size:0.8rem; font-weight:normal;">표시 범위:</label>
+            <select style="padding:4px 8px; font-size:0.8rem;" onchange="changeChartRange(this.value)">
+              <option value="6" ${chartMonthRange === 6 ? 'selected' : ''}>향후 6개월</option>
+              <option value="12" ${chartMonthRange === 12 ? 'selected' : ''}>향후 1년 (12개월)</option>
+              <option value="24" ${chartMonthRange === 24 ? 'selected' : ''}>향후 2년 (24개월)</option>
+              <option value="0" ${chartMonthRange === 0 ? 'selected' : ''}>전체 보기 (${allMonths.length}개월 - 스크롤)</option>
+            </select>
+          </div>
         </div>
-        <div class="chart-bars">${barsHtml}</div>
+
+        <!-- 60개월 등 초장기 할부도 깔끔하게 가로 스크롤되는 박스 -->
+        <div class="chart-scroll-box">
+          <div class="chart-bars-track">
+            ${barsHtml}
+          </div>
+        </div>
+
         <div class="chart-legend">
           <div class="legend-item"><div class="legend-box" style="background:var(--primary);"></div> 결제 원금</div>
           <div class="legend-item"><div class="legend-box" style="background:var(--accent-amber);"></div> 할부 수수료</div>
@@ -497,6 +540,12 @@
     `;
   }
 
+  function changeChartRange(val) {
+    chartMonthRange = parseInt(val, 10);
+    render();
+  }
+
+  // 2. 상세 출금 스케줄러 (공휴일 이월 뱃지 표시)
   function renderScheduleView(container) {
     const schedules = generateBillingSchedule(appData.transactions, appData.cards);
     if (schedules.length === 0) {
@@ -508,7 +557,7 @@
       <table>
         <thead>
           <tr>
-            <th>청구(출금)일</th>
+            <th>실제 출금일 (영업일)</th>
             <th>카드명</th>
             <th>사용처</th>
             <th>회차</th>
@@ -524,7 +573,10 @@
       const badgeClass = item.installmentMonths > 1 ? 'badge-installment' : 'badge-single';
       html += `
         <tr>
-          <td><strong>${item.billingDate}</strong></td>
+          <td>
+            <strong>${item.billingDate}</strong>
+            ${item.isDelayed ? `<span class="badge badge-delayed" title="원래 결제일(${item.nominalBillingDate})이 주말/공휴일이라 다음 영업일로 출금됩니다.">영업일 이월</span>` : ''}
+          </td>
           <td><span class="badge" style="background:#e0e7ff; color:${item.cardColor};">${item.cardName}</span></td>
           <td>${item.title}</td>
           <td><span class="badge ${badgeClass}">${item.roundInfo}</span></td>
@@ -634,7 +686,7 @@
   }
 
   function handleInstallmentChange() {
-    const inst = parseInt(document.getElementById('txInstallment').value, 10);
+    const inst = parseInt(document.getElementById('txInstallment').value, 10) || 1;
     const feeInput = document.getElementById('txFeeRate');
     if (inst === 1) {
       feeInput.value = '0';
@@ -644,14 +696,14 @@
     }
   }
 
-  // 신규 거래 단건 추가
+  // 단건 추가
   document.getElementById('txForm').addEventListener('submit', function(e) {
     e.preventDefault();
     const date = document.getElementById('txDate').value;
     const cardId = document.getElementById('txCard').value;
     const title = document.getElementById('txTitle').value;
     const amount = parseInt(document.getElementById('txAmount').value, 10);
-    const installment = parseInt(document.getElementById('txInstallment').value, 10);
+    const installment = parseInt(document.getElementById('txInstallment').value, 10) || 1;
     const feeRate = parseFloat(document.getElementById('txFeeRate').value) || 0;
 
     appData.transactions.push({
@@ -682,7 +734,7 @@
     render();
   }
 
-  // 6. 엑셀 / 스프레드시트 텍스트(CSV/TSV) 파싱 및 자동 JSON 변환 로직
+  // 엑셀 / 스프레드시트 텍스트 복사 붙여넣기 파서
   function toggleCsvEditor() {
     const panel = document.getElementById('csvEditorPanel');
     panel.style.display = (panel.style.display === 'block') ? 'none' : 'block';
@@ -693,7 +745,6 @@
   }
 
   function populateCsvTextarea() {
-    // 기존 결제 목록을 엑셀 복사용 TSV 형태로 텍스트 영역에 미리 채워줍니다.
     let lines = ["날짜\t카드명\t사용처\t금액\t할부개월\t수수료율"];
     appData.transactions.forEach(t => {
       const card = appData.cards.find(c => c.id === t.cardId);
@@ -712,22 +763,16 @@
 
     const lines = rawText.split('\n');
     const newTransactions = [];
-    let errorCount = 0;
 
     lines.forEach((line, index) => {
       const trimmed = line.trim();
       if (!trimmed) return;
 
-      // 탭(\t) 또는 쉼표(,) 구분자 자동 분리
       let cols = trimmed.includes('\t') ? trimmed.split('\t') : trimmed.split(',');
       cols = cols.map(c => c.trim().replace(/^["']|["']$/g, ''));
 
-      // 헤더 행(날짜, 카드명 등) 건너뛰기
       if (cols[0].includes('날짜') || cols[0].toLowerCase().includes('date')) return;
-      if (cols.length < 4) {
-        errorCount++;
-        return;
-      }
+      if (cols.length < 4) return;
 
       const dateStr = cols[0];
       const cardNameInput = cols[1];
@@ -736,7 +781,6 @@
       const installment = cols[4] ? (parseInt(cols[4].replace(/[^0-9]/g, ''), 10) || 1) : 1;
       const feeRate = cols[5] ? (parseFloat(cols[5].replace(/[^0-9.]/g, '')) || 0) : 0;
 
-      // 카드 이름 매핑 (우리카드, 현대카드, 하나카드 및 ID 매핑)
       let matchedCard = appData.cards.find(c => c.name.includes(cardNameInput) || cardNameInput.includes(c.name));
       if (!matchedCard) {
         matchedCard = appData.cards.find(c => c.id === cardNameInput) || appData.cards[0];
@@ -747,7 +791,7 @@
           id: Date.now() + index,
           date: dateStr,
           cardId: matchedCard.id,
-          title: title || '항목 미입력',
+          title: title || '품목 미입력',
           amount: amount,
           installment: installment,
           feeRate: feeRate
@@ -756,7 +800,7 @@
     });
 
     if (newTransactions.length === 0) {
-      alert('유효한 결제 행을 인식하지 못했습니다. 열 순서를 확인해 주세요.\n(날짜, 카드명, 사용처, 금액, 할부, 수수료)');
+      alert('유효한 결제 행을 찾지 못했습니다.');
       return;
     }
 
@@ -764,10 +808,9 @@
     saveData(appData);
     toggleCsvEditor();
     render();
-    alert(`총 ${newTransactions.length}건의 거래 내역이 성공적으로 변환되어 적용되었습니다!`);
+    alert(`총 ${newTransactions.length}건의 거래 내역이 적용되었습니다!`);
   }
 
-  // 7. JSON 편집기 토글 및 적용
   function toggleJsonEditor() {
     const panel = document.getElementById('jsonEditorPanel');
     panel.style.display = (panel.style.display === 'block') ? 'none' : 'block';
@@ -781,16 +824,16 @@
     try {
       const parsed = JSON.parse(document.getElementById('jsonInput').value);
       if (!parsed.cards || !parsed.transactions) {
-        alert('올바른 JSON 스키마 구조가 아닙니다. cards와 transactions 필드가 필요합니다.');
+        alert('올바른 데이터 형식이 아닙니다.');
         return;
       }
       appData = parsed;
       saveData(appData);
       toggleJsonEditor();
       render();
-      alert('JSON 데이터가 성공적으로 적용되었습니다.');
+      alert('JSON 데이터가 적용되었습니다.');
     } catch (err) {
-      alert('JSON 문법 오류가 발생했습니다: ' + err.message);
+      alert('JSON 오류: ' + err.message);
     }
   }
 
@@ -798,7 +841,7 @@
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData, null, 2));
     const dlAnchor = document.createElement('a');
     dlAnchor.setAttribute("href", dataStr);
-    dlAnchor.setAttribute("download", `card_ledger_v2_${yyyy}${mm}${dd}.json`);
+    dlAnchor.setAttribute("download", `card_ledger_${yyyy}${mm}${dd}.json`);
     dlAnchor.click();
   }
 
@@ -813,26 +856,23 @@
           appData = imported;
           saveData(appData);
           render();
-          alert('가계부 데이터가 성공적으로 복원되었습니다.');
-        } else {
-          alert('올바른 데이터 형식이 아닙니다.');
+          alert('데이터가 성공적으로 복원되었습니다.');
         }
       } catch (err) {
-        alert('파일을 불러오는 중 오류가 발생했습니다.');
+        alert('파일을 불러오지 못했습니다.');
       }
     };
     reader.readAsText(file);
   }
 
   function resetAllData() {
-    if (confirm('모든 데이터를 초기화하고 기본 샘플 상태로 되돌리시겠습니까?')) {
+    if (confirm('모든 데이터를 초기화하시겠습니까?')) {
       appData = DEFAULT_DATA;
       saveData(appData);
       render();
     }
   }
 
-  // 초기화 실행
   document.getElementById('txDate').value = `${yyyy}-${mm}-${dd}`;
   handleInstallmentChange();
   render();
