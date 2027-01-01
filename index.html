@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>신용카드 다중 결제일·할부 관리 가계부</title>
+  <title>멀티 신용카드 결제일·할부 가계부 (실사용 버전)</title>
   <style>
     :root {
       --primary: #4f46e5;
@@ -24,6 +24,10 @@
     header { margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
     h1 { font-size: 1.6rem; font-weight: 700; color: #1e1b4b; }
     .subtitle { font-size: 0.9rem; color: var(--text-muted); margin-top: 4px; }
+
+    .backup-bar { display: flex; gap: 8px; align-items: center; }
+    .btn-sm { padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: white; color: var(--text); }
+    .btn-sm:hover { background: #f1f5f9; }
 
     .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
     .stat-card { background: var(--card-bg); border-radius: 12px; padding: 18px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
@@ -66,16 +70,23 @@
 <div class="container">
   <header>
     <div>
-      <h1>💳 멀티 신용카드 결제일·할부 통합 가계부</h1>
-      <p class="subtitle">카드별 결제일과 이용 기간이 달라도 '사용일 기준 소비'와 '결제일 기준 출금액'을 자동으로 분리 계산합니다.</p>
+      <h1>💳 내 카드 결제일·할부 가계부</h1>
+      <p class="subtitle">브라우저 로컬 저장소(localStorage)에 내역이 안전하게 보관됩니다.</p>
+    </div>
+    <div class="backup-bar">
+      <button class="btn-sm" onclick="exportData()">📥 데이터 백업(JSON)</button>
+      <button class="btn-sm" onclick="document.getElementById('importFile').click()">📤 복원하기</button>
+      <input type="file" id="importFile" style="display: none;" accept=".json" onchange="importData(event)" />
+      <button class="btn-sm" style="color: var(--accent-red);" onclick="resetAllData()">🗑️ 초기화</button>
     </div>
   </header>
 
+  <!-- 대시보드 요약 -->
   <div class="summary-grid">
     <div class="stat-card">
       <div class="stat-title">이번 달 실제 소비액 (사용일 기준)</div>
       <div class="stat-value" id="totalSpentMonth">0원</div>
-      <div class="stat-desc">결제일과 무관한 순수 소비 합계</div>
+      <div class="stat-desc">결제일과 무관한 순수 이번 달 긁은 돈</div>
     </div>
     <div class="stat-card">
       <div class="stat-title">돌아오는 가장 빠른 결제일</div>
@@ -85,19 +96,21 @@
     <div class="stat-card">
       <div class="stat-title">이번 달 총 청구 출금액</div>
       <div class="stat-value" id="totalBillingThisMonth" style="color: var(--accent-red);">0원</div>
-      <div class="stat-desc">할부 분할 청구액 포함</div>
+      <div class="stat-desc">이번 달 통장에서 빠져나갈 총액</div>
     </div>
   </div>
 
+  <!-- 카드 등록 안내 -->
   <div class="section-card">
     <div class="section-title">
-      <span>등록된 신용카드 정보 (결제일 및 이용 기간)</span>
+      <span>현재 설정된 내 카드 목록 (결제일 및 산정 기간)</span>
     </div>
     <div class="card-tags" id="cardTagsContainer"></div>
   </div>
 
+  <!-- 거래 입력 폼 -->
   <div class="section-card">
-    <div class="section-title">새 결제 내역 추가</div>
+    <div class="section-title">새 결제 내역 입력</div>
     <form id="txForm" class="form-grid">
       <div class="form-group">
         <label for="txDate">사용 날짜</label>
@@ -108,15 +121,15 @@
         <select id="txCard" required></select>
       </div>
       <div class="form-group">
-        <label for="txTitle">사용처 (내용)</label>
-        <input type="text" id="txTitle" placeholder="예: 백화점, 마트" required />
+        <label for="txTitle">사용처 (품목)</label>
+        <input type="text" id="txTitle" placeholder="예: 무신사, 마트" required />
       </div>
       <div class="form-group">
         <label for="txAmount">결제 금액 (원)</label>
         <input type="number" id="txAmount" placeholder="300000" min="1" required />
       </div>
       <div class="form-group">
-        <label for="txInstallment">할부 개월</label>
+        <label for="txInstallment">할부 선택</label>
         <select id="txInstallment">
           <option value="1">일시불</option>
           <option value="2">2개월 할부</option>
@@ -127,26 +140,30 @@
           <option value="12">12개월 할부</option>
         </select>
       </div>
-      <button type="submit" class="btn-primary">+ 거래 내역 추가</button>
+      <button type="submit" class="btn-primary">+ 거래 추가</button>
     </form>
   </div>
 
+  <!-- 탭 전환 버튼 -->
   <div class="tabs">
-    <button class="tab-btn active" id="tabScheduleBtn" onclick="switchView('schedule')">📅 결제일 기준 출금 스케줄러 (현금흐름)</button>
-    <button class="tab-btn" id="tabSpentBtn" onclick="switchView('spent')">📊 사용일 기준 소비 통계 (발생주의)</button>
-    <button class="tab-btn" id="tabRawBtn" onclick="switchView('raw')">📝 등록된 원본 결제 내역</button>
+    <button class="tab-btn active" id="tabScheduleBtn" onclick="switchView('schedule')">📅 결제일 기준 출금 스케줄러</button>
+    <button class="tab-btn" id="tabSpentBtn" onclick="switchView('spent')">📊 사용일 기준 월별 소비 통계</button>
+    <button class="tab-btn" id="tabRawBtn" onclick="switchView('raw')">📝 원본 결제 내역 목록</button>
   </div>
 
+  <!-- 메인 뷰 컨테이너 -->
   <div class="section-card">
     <div id="viewContainer"></div>
   </div>
 </div>
 
 <script>
+  const STORAGE_KEY = 'my_card_ledger_v1';
+
   const CARDS = [
-    { id: 'card_a', name: '현대카드 M', payDay: 14, periodDesc: '전월 1일 ~ 전월 말일' },
-    { id: 'card_b', name: '신한카드 Mr.Life', payDay: 25, periodDesc: '전월 12일 ~ 당월 11일' },
-    { id: 'card_c', name: '삼성카드 iD', payDay: 1, periodDesc: '전전월 17일 ~ 전월 16일' }
+    { id: 'card_a', name: 'A카드', payDay: 14, periodDesc: '전월 1일 ~ 전월 말일' },
+    { id: 'card_b', name: 'B카드', payDay: 25, periodDesc: '전월 12일 ~ 당월 11일' },
+    { id: 'card_c', name: 'C카드', payDay: 1, periodDesc: '전전월 17일 ~ 전월 16일' }
   ];
 
   const today = new Date();
@@ -154,15 +171,28 @@
   const mm = String(today.getMonth() + 1).padStart(2, '0');
   const dd = String(today.getDate()).padStart(2, '0');
 
-  let transactions = [
-    { id: 1, date: `${yyyy}-${mm}-02`, cardId: 'card_a', title: '온라인 가전 쇼핑', amount: 600000, installment: 3 },
-    { id: 2, date: `${yyyy}-${mm}-05`, cardId: 'card_b', title: '이마트 장보기', amount: 145000, installment: 1 },
-    { id: 3, date: `${yyyy}-${mm}-10`, cardId: 'card_c', title: '주유비', amount: 80000, installment: 1 },
-    { id: 4, date: `${yyyy}-${mm}-12`, cardId: 'card_b', title: '항공권 결제', amount: 480000, installment: 4 }
-  ];
+  // 로컬 스토리지에서 데이터 불러오기 (없으면 기본 샘플 3건 세팅)
+  function loadTransactions() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try { return JSON.parse(saved); } catch (e) { return []; }
+    }
+    return [
+      { id: 1, date: `${yyyy}-${mm}-02`, cardId: 'card_a', title: '온라인 쇼핑', amount: 300000, installment: 3 },
+      { id: 2, date: `${yyyy}-${mm}-05`, cardId: 'card_b', title: '마트 장보기', amount: 85000, installment: 1 },
+      { id: 3, date: `${yyyy}-${mm}-10`, cardId: 'card_c', title: '주유소', amount: 60000, installment: 1 }
+    ];
+  }
 
+  // 로컬 스토리지에 즉시 저장
+  function saveTransactions() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+  }
+
+  let transactions = loadTransactions();
   let currentView = 'schedule';
 
+  // 결제일별 1회차 청구일 계산 로직
   function calculateFirstBillingDate(txDateStr, card) {
     const txDate = new Date(txDateStr);
     const txYear = txDate.getFullYear();
@@ -183,6 +213,7 @@
     return new Date(billingYear, billingMonth, card.payDay);
   }
 
+  // 할부 분할 스케줄 생성
   function generateBillingSchedule(txList) {
     const schedules = [];
 
@@ -209,7 +240,6 @@
           roundInfo: months > 1 ? `${i + 1}/${months}회차` : '일시불',
           installmentMonths: months,
           amount: thisMonthAmount,
-          originalTotal: tx.amount,
           txDate: tx.date
         });
       }
@@ -408,7 +438,9 @@
   }
 
   function deleteTx(id) {
+    if (!confirm('이 내역을 삭제하시겠습니까?')) return;
     transactions = transactions.filter(t => t.id !== id);
+    saveTransactions();
     render();
   }
 
@@ -429,6 +461,8 @@
       installment
     });
 
+    saveTransactions();
+
     document.getElementById('txTitle').value = '';
     document.getElementById('txAmount').value = '';
     document.getElementById('txInstallment').value = '1';
@@ -436,6 +470,47 @@
     render();
   });
 
+  // 데이터 백업 (JSON 다운로드)
+  function exportData() {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(transactions, null, 2));
+    const dlAnchor = document.createElement('a');
+    dlAnchor.setAttribute("href", dataStr);
+    dlAnchor.setAttribute("download", `card_ledger_backup_${yyyy}${mm}${dd}.json`);
+    dlAnchor.click();
+  }
+
+  // 데이터 복원
+  function importData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (Array.isArray(imported)) {
+          transactions = imported;
+          saveTransactions();
+          render();
+          alert('데이터가 성공적으로 복원되었습니다.');
+        } else {
+          alert('올바른 백업 파일 형식이 아닙니다.');
+        }
+      } catch (err) {
+        alert('파일을 읽는 도중 오류가 발생했습니다.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function resetAllData() {
+    if (confirm('모든 가계부 데이터를 초기화하시겠습니까? (되돌릴 수 없습니다)')) {
+      transactions = [];
+      saveTransactions();
+      render();
+    }
+  }
+
+  // 초기 날짜 세팅 및 실행
   document.getElementById('txDate').value = `${yyyy}-${mm}-${dd}`;
   render();
 </script>
