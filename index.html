@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>멀티 신용카드 결제일·할부 가계부 (실사용 버전)</title>
+  <title>신용카드 다중 결제일·유이자 할부 청구 시각화 가계부</title>
   <style>
     :root {
       --primary: #4f46e5;
@@ -16,32 +16,38 @@
       --accent-red: #ef4444;
       --accent-blue: #3b82f6;
       --accent-green: #10b981;
+      --accent-amber: #f59e0b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif; }
     body { background-color: var(--bg); color: var(--text); padding: 24px; line-height: 1.5; }
-    .container { max-width: 1100px; margin: 0 auto; }
+    .container { max-width: 1140px; margin: 0 auto; }
 
-    header { margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
-    h1 { font-size: 1.6rem; font-weight: 700; color: #1e1b4b; }
-    .subtitle { font-size: 0.9rem; color: var(--text-muted); margin-top: 4px; }
+    header { margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
+    h1 { font-size: 1.55rem; font-weight: 700; color: #1e1b4b; display: flex; align-items: center; gap: 8px; }
+    .subtitle { font-size: 0.88rem; color: var(--text-muted); margin-top: 4px; }
 
-    .backup-bar { display: flex; gap: 8px; align-items: center; }
-    .btn-sm { padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: white; color: var(--text); }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-sm { padding: 7px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: white; color: var(--text); transition: all 0.2s; }
     .btn-sm:hover { background: #f1f5f9; }
+    .btn-sm.active { background: #e0e7ff; color: var(--primary); border-color: #c7d2fe; }
 
+    /* 대시보드 요약 카드 */
     .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
-    .stat-card { background: var(--card-bg); border-radius: 12px; padding: 18px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-    .stat-title { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 6px; }
-    .stat-value { font-size: 1.4rem; font-weight: 700; }
+    .stat-card { background: var(--card-bg); border-radius: 12px; padding: 18px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
+    .stat-title { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 4px; }
+    .stat-value { font-size: 1.45rem; font-weight: 700; }
     .stat-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
 
-    .section-card { background: var(--card-bg); border-radius: 12px; padding: 20px; border: 1px solid var(--border); margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-    .section-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .section-card { background: var(--card-bg); border-radius: 12px; padding: 22px; border: 1px solid var(--border); margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
+    .section-title { font-size: 1.08rem; font-weight: 600; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
 
-    .card-tags { display: flex; gap: 8px; flex-wrap: wrap; }
-    .card-tag { display: inline-flex; align-items: center; gap: 6px; background: #eef2ff; color: var(--primary); padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 500; border: 1px solid #c7d2fe; }
+    /* 카드 태그 목록 */
+    .card-tags { display: flex; gap: 10px; flex-wrap: wrap; }
+    .card-tag { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 500; border: 1px solid var(--border); background: #f8fafc; }
+    .card-dot { width: 10px; height: 10px; border-radius: 50%; }
 
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; align-items: flex-end; }
+    /* 입력 폼 */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 12px; align-items: flex-end; }
     .form-group { display: flex; flex-direction: column; gap: 4px; }
     label { font-size: 0.8rem; font-weight: 600; color: #334155; }
     input, select { padding: 9px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.88rem; outline: none; transition: border-color 0.2s; background: white; }
@@ -49,20 +55,41 @@
     button.btn-primary { background: var(--primary); color: white; border: none; padding: 10px 16px; border-radius: 6px; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
     button.btn-primary:hover { background: var(--primary-hover); }
 
+    /* 탭 메뉴 */
     .tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-    .tab-btn { background: transparent; border: none; color: var(--text-muted); padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.92rem; }
+    .tab-btn { background: transparent; border: none; color: var(--text-muted); padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
     .tab-btn.active { background: #e0e7ff; color: var(--primary); }
 
+    /* 테이블 스타일 */
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: left; }
     th { background: #f1f5f9; padding: 10px 12px; color: #475569; font-weight: 600; border-bottom: 1px solid var(--border); }
     td { padding: 12px; border-bottom: 1px solid var(--border); }
     tr:last-child td { border-bottom: none; }
     .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
-    .badge-card { background: #e2e8f0; color: #334155; }
     .badge-installment { background: #fee2e2; color: var(--accent-red); }
     .badge-single { background: #dcfce7; color: var(--accent-green); }
+    .badge-fee { background: #fef3c7; color: #b45309; }
     .btn-delete { background: #fee2e2; color: #ef4444; border: none; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; cursor: pointer; }
     .btn-delete:hover { background: #fecaca; }
+
+    /* 월별 차트 시각화 UI */
+    .chart-container { margin-bottom: 24px; padding: 16px; background: #fafafa; border-radius: 10px; border: 1px solid var(--border); }
+    .chart-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 16px; color: #1e293b; display: flex; justify-content: space-between; }
+    .chart-bars { display: flex; gap: 16px; align-items: flex-end; height: 180px; padding-top: 20px; }
+    .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+    .bar-wrapper { width: 100%; max-width: 48px; background: #e2e8f0; border-radius: 6px 6px 0 0; position: relative; display: flex; flex-direction: column-reverse; overflow: hidden; }
+    .bar-principal { width: 100%; background: var(--primary); transition: height 0.4s ease; }
+    .bar-fee { width: 100%; background: var(--accent-amber); transition: height 0.4s ease; }
+    .bar-label-amount { font-size: 0.72rem; font-weight: 700; color: #1e293b; margin-bottom: 4px; text-align: center; }
+    .bar-label-month { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); margin-top: 8px; }
+    .chart-legend { display: flex; gap: 16px; justify-content: flex-end; font-size: 0.78rem; margin-top: 12px; }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .legend-box { width: 12px; height: 12px; border-radius: 3px; }
+
+    /* JSON 에디터 패널 */
+    #jsonEditorPanel { display: none; margin-bottom: 24px; }
+    .json-textarea { width: 100%; height: 260px; font-family: monospace; font-size: 0.85rem; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #0f172a; color: #f8fafc; line-height: 1.4; outline: none; }
+    .json-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -70,23 +97,37 @@
 <div class="container">
   <header>
     <div>
-      <h1>💳 내 카드 결제일·할부 가계부</h1>
-      <p class="subtitle">브라우저 로컬 저장소(localStorage)에 내역이 안전하게 보관됩니다.</p>
+      <h1>💳 신용카드 결제일·유이자할부 청구 통합 가계부</h1>
+      <p class="subtitle">카드별 결제일 및 이용공여기간과 할부 수수료를 반영해 향후 월별 청구액을 시뮬레이션합니다.</p>
     </div>
-    <div class="backup-bar">
-      <button class="btn-sm" onclick="exportData()">📥 데이터 백업(JSON)</button>
-      <button class="btn-sm" onclick="document.getElementById('importFile').click()">📤 복원하기</button>
+    <div class="btn-group">
+      <button class="btn-sm" onclick="toggleJsonEditor()">⚙️ JSON 데이터 직접 편집</button>
+      <button class="btn-sm" onclick="exportData()">📥 백업</button>
+      <button class="btn-sm" onclick="document.getElementById('importFile').click()">📤 불러오기</button>
       <input type="file" id="importFile" style="display: none;" accept=".json" onchange="importData(event)" />
-      <button class="btn-sm" style="color: var(--accent-red);" onclick="resetAllData()">🗑️ 초기화</button>
+      <button class="btn-sm" style="color: var(--accent-red);" onclick="resetAllData()">초기화</button>
     </div>
   </header>
 
-  <!-- 대시보드 요약 -->
+  <!-- JSON 직접 편집 패널 -->
+  <div id="jsonEditorPanel" class="section-card">
+    <div class="section-title">
+      <span>JSON 데이터 구조 (카드 설정 및 거래 내역)</span>
+      <span style="font-size:0.8rem; font-weight:normal; color:var(--text-muted);">수정 후 [적용하기]를 누르면 즉시 화면에 반영됩니다.</span>
+    </div>
+    <textarea id="jsonInput" class="json-textarea"></textarea>
+    <div class="json-actions">
+      <button class="btn-sm" onclick="toggleJsonEditor()">닫기</button>
+      <button class="btn-primary" onclick="applyJsonData()">적용하기</button>
+    </div>
+  </div>
+
+  <!-- 대시보드 요약 지표 -->
   <div class="summary-grid">
     <div class="stat-card">
       <div class="stat-title">이번 달 실제 소비액 (사용일 기준)</div>
       <div class="stat-value" id="totalSpentMonth">0원</div>
-      <div class="stat-desc">결제일과 무관한 순수 이번 달 긁은 돈</div>
+      <div class="stat-desc">결제일과 무관한 순수 이번 달 긁은 금액</div>
     </div>
     <div class="stat-card">
       <div class="stat-title">돌아오는 가장 빠른 결제일</div>
@@ -94,21 +135,21 @@
       <div class="stat-desc" id="nextPaymentAmount">출금 예정: 0원</div>
     </div>
     <div class="stat-card">
-      <div class="stat-title">이번 달 총 청구 출금액</div>
+      <div class="stat-title">이번 달 통장 출금 예정액</div>
       <div class="stat-value" id="totalBillingThisMonth" style="color: var(--accent-red);">0원</div>
-      <div class="stat-desc">이번 달 통장에서 빠져나갈 총액</div>
+      <div class="stat-desc" id="thisMonthFeeSummary">원금 0원 + 수수료 0원</div>
     </div>
   </div>
 
   <!-- 카드 등록 안내 -->
   <div class="section-card">
     <div class="section-title">
-      <span>현재 설정된 내 카드 목록 (결제일 및 산정 기간)</span>
+      <span>등록된 카드별 결제일 및 이용 기간 기준</span>
     </div>
     <div class="card-tags" id="cardTagsContainer"></div>
   </div>
 
-  <!-- 거래 입력 폼 -->
+  <!-- 신규 거래 입력 폼 -->
   <div class="section-card">
     <div class="section-title">새 결제 내역 입력</div>
     <form id="txForm" class="form-grid">
@@ -122,77 +163,85 @@
       </div>
       <div class="form-group">
         <label for="txTitle">사용처 (품목)</label>
-        <input type="text" id="txTitle" placeholder="예: 무신사, 마트" required />
+        <input type="text" id="txTitle" placeholder="예: 노트북 구매" required />
       </div>
       <div class="form-group">
-        <label for="txAmount">결제 금액 (원)</label>
-        <input type="number" id="txAmount" placeholder="300000" min="1" required />
+        <label for="txAmount">결제 원금 (원)</label>
+        <input type="number" id="txAmount" placeholder="600000" min="1" required />
       </div>
       <div class="form-group">
-        <label for="txInstallment">할부 선택</label>
-        <select id="txInstallment">
+        <label for="txInstallment">할부 개월</label>
+        <select id="txInstallment" onchange="handleInstallmentChange()">
           <option value="1">일시불</option>
           <option value="2">2개월 할부</option>
-          <option value="3">3개월 할부 (무이자)</option>
+          <option value="3">3개월 할부</option>
           <option value="5">5개월 할부</option>
           <option value="6">6개월 할부</option>
           <option value="10">10개월 할부</option>
           <option value="12">12개월 할부</option>
         </select>
       </div>
-      <button type="submit" class="btn-primary">+ 거래 추가</button>
+      <div class="form-group">
+        <label for="txFeeRate">할부 수수료율 (%)</label>
+        <input type="number" id="txFeeRate" placeholder="0 (무이자)" min="0" max="30" step="0.1" value="0" />
+      </div>
+      <button type="submit" class="btn-primary">+ 내역 추가</button>
     </form>
   </div>
 
-  <!-- 탭 전환 버튼 -->
+  <!-- 탭 네비게이션 -->
   <div class="tabs">
-    <button class="tab-btn active" id="tabScheduleBtn" onclick="switchView('schedule')">📅 결제일 기준 출금 스케줄러</button>
-    <button class="tab-btn" id="tabSpentBtn" onclick="switchView('spent')">📊 사용일 기준 월별 소비 통계</button>
-    <button class="tab-btn" id="tabRawBtn" onclick="switchView('raw')">📝 원본 결제 내역 목록</button>
+    <button class="tab-btn active" id="tabChartBtn" onclick="switchView('chart')">📊 월별 청구액 시각화 (1~4월+)</button>
+    <button class="tab-btn" id="tabScheduleBtn" onclick="switchView('schedule')">📅 상세 출금 스케줄러</button>
+    <button class="tab-btn" id="tabSpentBtn" onclick="switchView('spent')">🛒 사용일 기준 월별 소비</button>
+    <button class="tab-btn" id="tabRawBtn" onclick="switchView('raw')">📝 원본 결제 목록</button>
   </div>
 
-  <!-- 메인 뷰 컨테이너 -->
+  <!-- 메인 뷰 출력 컨테이너 -->
   <div class="section-card">
     <div id="viewContainer"></div>
   </div>
 </div>
 
 <script>
-  const STORAGE_KEY = 'my_card_ledger_v1';
+  const STORAGE_KEY = 'card_ledger_v2_advanced';
 
-  const CARDS = [
-    { id: 'card_a', name: 'A카드', payDay: 14, periodDesc: '전월 1일 ~ 전월 말일' },
-    { id: 'card_b', name: 'B카드', payDay: 25, periodDesc: '전월 12일 ~ 당월 11일' },
-    { id: 'card_c', name: 'C카드', payDay: 1, periodDesc: '전전월 17일 ~ 전월 16일' }
-  ];
+  // 1. 기본 데이터 스키마 정의 (카드 정보 및 거래 내역)
+  const DEFAULT_DATA = {
+    cards: [
+      { id: 'card_a', name: '현대카드 M', payDay: 14, periodType: 'PREV_MONTH_FULL', periodDesc: '전월 1일 ~ 전월 말일', color: '#4f46e5' },
+      { id: 'card_b', name: '신한카드 Mr.Life', payDay: 25, periodType: 'SPLIT_12_11', periodDesc: '전월 12일 ~ 당월 11일', color: '#0284c7' },
+      { id: 'card_c', name: '삼성카드 iD', payDay: 1, periodType: 'SPLIT_17_16', periodDesc: '전전월 17일 ~ 전월 16일', color: '#16a34a' }
+    ],
+    transactions: [
+      { id: 1, date: '2027-01-05', cardId: 'card_a', title: '온라인 전자기기', amount: 600000, installment: 3, feeRate: 0 },
+      { id: 2, date: '2027-01-15', cardId: 'card_b', title: '백화점 의류 구매 (유이자)', amount: 480000, installment: 4, feeRate: 12.5 },
+      { id: 3, date: '2027-01-20', cardId: 'card_c', title: '대형마트 장보기', amount: 150000, installment: 1, feeRate: 0 },
+      { id: 4, date: '2027-02-02', cardId: 'card_a', title: '호텔 숙박 예약', amount: 350000, installment: 1, feeRate: 0 }
+    ]
+  };
+
+  function loadData() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try { return JSON.parse(saved); } catch (e) { return DEFAULT_DATA; }
+    }
+    return DEFAULT_DATA;
+  }
+
+  function saveData(data) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  let appData = loadData();
+  let currentView = 'chart';
 
   const today = new Date();
   const yyyy = today.getFullYear();
   const mm = String(today.getMonth() + 1).padStart(2, '0');
   const dd = String(today.getDate()).padStart(2, '0');
 
-  // 로컬 스토리지에서 데이터 불러오기 (없으면 기본 샘플 3건 세팅)
-  function loadTransactions() {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try { return JSON.parse(saved); } catch (e) { return []; }
-    }
-    return [
-      { id: 1, date: `${yyyy}-${mm}-02`, cardId: 'card_a', title: '온라인 쇼핑', amount: 300000, installment: 3 },
-      { id: 2, date: `${yyyy}-${mm}-05`, cardId: 'card_b', title: '마트 장보기', amount: 85000, installment: 1 },
-      { id: 3, date: `${yyyy}-${mm}-10`, cardId: 'card_c', title: '주유소', amount: 60000, installment: 1 }
-    ];
-  }
-
-  // 로컬 스토리지에 즉시 저장
-  function saveTransactions() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
-  }
-
-  let transactions = loadTransactions();
-  let currentView = 'schedule';
-
-  // 결제일별 1회차 청구일 계산 로직
+  // 2. 카드별 이용기간 기준 첫 청구일 계산 함수
   function calculateFirstBillingDate(txDateStr, card) {
     const txDate = new Date(txDateStr);
     const txYear = txDate.getFullYear();
@@ -202,44 +251,60 @@
     let billingYear = txYear;
     let billingMonth = txMonth;
 
-    if (card.payDay === 14) {
+    if (card.periodType === 'PREV_MONTH_FULL') {
+      // 결제일 14일: 전월 1일 ~ 말일 결제건은 익월(다음달) 14일 청구
       billingMonth = txMonth + 1;
-    } else if (card.payDay === 25) {
+    } else if (card.periodType === 'SPLIT_12_11') {
+      // 결제일 25일: 전월 12일 ~ 당월 11일 결제건은 당월 25일, 12일 이후는 익월 25일 청구
       billingMonth = (txDay <= 11) ? txMonth : txMonth + 1;
-    } else if (card.payDay === 1) {
+    } else if (card.periodType === 'SPLIT_17_16') {
+      // 결제일 1일: 전전월 17일 ~ 전월 16일 결제건은 당월 1일, 17일 이후는 익월 1일 청구
       billingMonth = (txDay <= 16) ? txMonth + 1 : txMonth + 2;
+    } else {
+      billingMonth = txMonth + 1;
     }
 
     return new Date(billingYear, billingMonth, card.payDay);
   }
 
-  // 할부 분할 스케줄 생성
-  function generateBillingSchedule(txList) {
+  // 3. 할부 스케줄 및 유이자 수수료 분할 계산 로직
+  function generateBillingSchedule(txList, cardList) {
     const schedules = [];
 
     txList.forEach(tx => {
-      const card = CARDS.find(c => c.id === tx.cardId);
+      const card = cardList.find(c => c.id === tx.cardId);
       if (!card) return;
 
       const firstBillDate = calculateFirstBillingDate(tx.date, card);
       const months = parseInt(tx.installment, 10) || 1;
-      const baseMonthly = Math.floor(tx.amount / months);
-      const remainder = tx.amount - (baseMonthly * months);
+      const feeRate = parseFloat(tx.feeRate) || 0;
+
+      const baseMonthlyPrincipal = Math.floor(tx.amount / months);
+      const remainder = tx.amount - (baseMonthlyPrincipal * months);
+
+      // 연이율 기준 단순 월 수수료 산정 (원금 잔액 * 월 수수료율 방식 시뮬레이션)
+      const totalFee = feeRate > 0 ? Math.round(tx.amount * (feeRate / 100) * (months / 12)) : 0;
+      const monthlyFee = months > 0 ? Math.floor(totalFee / months) : 0;
 
       for (let i = 0; i < months; i++) {
         const billDate = new Date(firstBillDate.getFullYear(), firstBillDate.getMonth() + i, card.payDay);
-        const thisMonthAmount = (i === 0) ? baseMonthly + remainder : baseMonthly;
+        const thisMonthPrincipal = (i === 0) ? baseMonthlyPrincipal + remainder : baseMonthlyPrincipal;
+        const thisMonthFee = (i === 0) ? monthlyFee + (totalFee - (monthlyFee * months)) : monthlyFee;
+        const thisMonthTotal = thisMonthPrincipal + thisMonthFee;
 
         schedules.push({
           txId: tx.id,
           title: tx.title,
           cardName: card.name,
+          cardColor: card.color || '#4f46e5',
           payDay: card.payDay,
           billingDate: billDate.toISOString().split('T')[0],
           billingYearMonth: `${billDate.getFullYear()}-${String(billDate.getMonth() + 1).padStart(2, '0')}`,
           roundInfo: months > 1 ? `${i + 1}/${months}회차` : '일시불',
           installmentMonths: months,
-          amount: thisMonthAmount,
+          principal: thisMonthPrincipal,
+          fee: thisMonthFee,
+          amount: thisMonthTotal,
           txDate: tx.date
         });
       }
@@ -248,12 +313,15 @@
     return schedules.sort((a, b) => new Date(a.billingDate) - new Date(b.billingDate));
   }
 
+  // 4. 화면 전체 렌더링
   function render() {
     renderCardTags();
     renderSummary();
 
     const container = document.getElementById('viewContainer');
-    if (currentView === 'schedule') {
+    if (currentView === 'chart') {
+      renderChartView(container);
+    } else if (currentView === 'schedule') {
       renderScheduleView(container);
     } else if (currentView === 'spent') {
       renderSpentView(container);
@@ -268,7 +336,7 @@
     cardSelect.innerHTML = '';
     tagsContainer.innerHTML = '';
 
-    CARDS.forEach(card => {
+    appData.cards.forEach(card => {
       const opt = document.createElement('option');
       opt.value = card.id;
       opt.textContent = `${card.name} (매월 ${card.payDay}일 결제)`;
@@ -276,7 +344,11 @@
 
       const tag = document.createElement('div');
       tag.className = 'card-tag';
-      tag.innerHTML = `<strong>${card.name}</strong> | 결제일: 매월 ${card.payDay}일 <span style="color:#64748b; font-size:0.75rem;">(${card.periodDesc})</span>`;
+      tag.innerHTML = `
+        <div class="card-dot" style="background: ${card.color || '#4f46e5'};"></div>
+        <strong>${card.name}</strong> | 대금 출금일: 매월 ${card.payDay}일 
+        <span style="color:#64748b; font-size:0.75rem;">(${card.periodDesc})</span>
+      `;
       tagsContainer.appendChild(tag);
     });
   }
@@ -284,30 +356,127 @@
   function renderSummary() {
     const thisYearMonth = `${yyyy}-${mm}`;
 
-    const spentThisMonth = transactions
+    const spentThisMonth = appData.transactions
       .filter(tx => tx.date.startsWith(thisYearMonth))
       .reduce((sum, tx) => sum + tx.amount, 0);
     document.getElementById('totalSpentMonth').textContent = `${spentThisMonth.toLocaleString()}원`;
 
-    const allSchedules = generateBillingSchedule(transactions);
-    const billingThisMonth = allSchedules
-      .filter(s => s.billingYearMonth === thisYearMonth)
-      .reduce((sum, s) => sum + s.amount, 0);
+    const allSchedules = generateBillingSchedule(appData.transactions, appData.cards);
+    const thisMonthSchedules = allSchedules.filter(s => s.billingYearMonth === thisYearMonth);
+    const billingThisMonth = thisMonthSchedules.reduce((sum, s) => sum + s.amount, 0);
+    const principalThisMonth = thisMonthSchedules.reduce((sum, s) => sum + s.principal, 0);
+    const feeThisMonth = thisMonthSchedules.reduce((sum, s) => sum + s.fee, 0);
+
     document.getElementById('totalBillingThisMonth').textContent = `${billingThisMonth.toLocaleString()}원`;
+    document.getElementById('thisMonthFeeSummary').textContent = `원금 ${principalThisMonth.toLocaleString()}원 + 수수료 ${feeThisMonth.toLocaleString()}원`;
 
     const todayStr = `${yyyy}-${mm}-${dd}`;
     const upcoming = allSchedules.find(s => s.billingDate >= todayStr);
     if (upcoming) {
       document.getElementById('nextPaymentDate').textContent = `${upcoming.billingDate} (${upcoming.cardName})`;
-      document.getElementById('nextPaymentAmount').textContent = `출금 예정: ${upcoming.amount.toLocaleString()}원`;
+      document.getElementById('nextPaymentAmount').textContent = `출금 예정: ${upcoming.amount.toLocaleString()}원 (원금 ${upcoming.principal.toLocaleString()} + 수수료 ${upcoming.fee.toLocaleString()})`;
     } else {
       document.getElementById('nextPaymentDate').textContent = '예정 없음';
       document.getElementById('nextPaymentAmount').textContent = '출금 예정: 0원';
     }
   }
 
+  // 5. [신규 기능] 1월, 2월, 3월, 4월... 월별 청구액 시각화 차트 및 표
+  function renderChartView(container) {
+    const schedules = generateBillingSchedule(appData.transactions, appData.cards);
+    
+    // 월별 데이터 집계
+    const monthlyMap = {};
+    schedules.forEach(item => {
+      const ym = item.billingYearMonth;
+      if (!monthlyMap[ym]) {
+        monthlyMap[ym] = { principal: 0, fee: 0, total: 0, byCard: {} };
+      }
+      monthlyMap[ym].principal += item.principal;
+      monthlyMap[ym].fee += item.fee;
+      monthlyMap[ym].total += item.amount;
+      monthlyMap[ym].byCard[item.cardName] = (monthlyMap[ym].byCard[item.cardName] || 0) + item.amount;
+    });
+
+    const months = Object.keys(monthlyMap).sort();
+    if (months.length === 0) {
+      container.innerHTML = '<p style="color:#64748b; text-align:center; padding: 20px;">청구 예정 데이터가 없습니다.</p>';
+      return;
+    }
+
+    const maxTotal = Math.max(...months.map(m => monthlyMap[m].total), 1);
+
+    // 차트 막대 HTML 생성
+    let barsHtml = '';
+    months.forEach(ym => {
+      const data = monthlyMap[ym];
+      const principalHeight = Math.round((data.principal / maxTotal) * 120);
+      const feeHeight = Math.round((data.fee / maxTotal) * 120);
+      const displayMonth = ym.split('-')[1] + '월';
+
+      barsHtml += `
+        <div class="chart-col">
+          <div class="bar-label-amount">${Math.round(data.total / 10000)}만</div>
+          <div class="bar-wrapper" style="height: ${principalHeight + feeHeight}px;">
+            <div class="bar-principal" style="height: ${principalHeight}px;" title="원금: ${data.principal.toLocaleString()}원"></div>
+            ${data.fee > 0 ? `<div class="bar-fee" style="height: ${feeHeight}px;" title="수수료: ${data.fee.toLocaleString()}원"></div>` : ''}
+          </div>
+          <div class="bar-label-month">${displayMonth}</div>
+        </div>
+      `;
+    });
+
+    // 상세 표 HTML 생성
+    let tableRows = '';
+    months.forEach(ym => {
+      const data = monthlyMap[ym];
+      const cardBreakdown = Object.entries(data.byCard)
+        .map(([cName, amt]) => `${cName}: ${amt.toLocaleString()}원`)
+        .join(' | ');
+
+      tableRows += `
+        <tr>
+          <td><strong>${ym}월</strong></td>
+          <td>${data.principal.toLocaleString()}원</td>
+          <td style="color: var(--accent-amber); font-weight: 600;">${data.fee > 0 ? `+${data.fee.toLocaleString()}원` : '0원'}</td>
+          <td style="color: #475569; font-size: 0.82rem;">${cardBreakdown}</td>
+          <td style="text-align: right; font-weight: 700; font-size: 1rem; color: var(--accent-red);">${data.total.toLocaleString()}원</td>
+        </tr>
+      `;
+    });
+
+    container.innerHTML = `
+      <div class="chart-container">
+        <div class="chart-title">
+          <span>📈 향후 월별 청구 출금액 시뮬레이션 (원금 + 할부 수수료)</span>
+          <span style="font-size:0.8rem; color:var(--text-muted);">총 ${months.length}개월 분석됨</span>
+        </div>
+        <div class="chart-bars">${barsHtml}</div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-box" style="background:var(--primary);"></div> 결제 원금</div>
+          <div class="legend-item"><div class="legend-box" style="background:var(--accent-amber);"></div> 할부 수수료</div>
+        </div>
+      </div>
+
+      <table style="margin-top: 16px;">
+        <thead>
+          <tr>
+            <th>청구월</th>
+            <th>청구 원금</th>
+            <th>할부 수수료</th>
+            <th>카드별 청구 분할</th>
+            <th style="text-align: right;">해당 월 총 출금액</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${tableRows}
+        </tbody>
+      </table>
+    `;
+  }
+
   function renderScheduleView(container) {
-    const schedules = generateBillingSchedule(transactions);
+    const schedules = generateBillingSchedule(appData.transactions, appData.cards);
     if (schedules.length === 0) {
       container.innerHTML = '<p style="color:#64748b; text-align:center; padding: 20px;">등록된 청구 내역이 없습니다.</p>';
       return;
@@ -317,12 +486,13 @@
       <table>
         <thead>
           <tr>
-            <th>청구(출금) 예정일</th>
+            <th>청구(출금)일</th>
             <th>카드명</th>
             <th>사용처</th>
-            <th>구분 (회차)</th>
-            <th>원 결제일</th>
-            <th style="text-align:right;">이번 결제액</th>
+            <th>회차</th>
+            <th style="text-align:right;">원금</th>
+            <th style="text-align:right;">수수료</th>
+            <th style="text-align:right;">이번 달 청구액</th>
           </tr>
         </thead>
         <tbody>
@@ -333,10 +503,11 @@
       html += `
         <tr>
           <td><strong>${item.billingDate}</strong></td>
-          <td><span class="badge badge-card">${item.cardName}</span></td>
+          <td><span class="badge" style="background:#e0e7ff; color:${item.cardColor};">${item.cardName}</span></td>
           <td>${item.title}</td>
           <td><span class="badge ${badgeClass}">${item.roundInfo}</span></td>
-          <td style="color:#64748b; font-size:0.8rem;">${item.txDate}</td>
+          <td style="text-align:right;">${item.principal.toLocaleString()}원</td>
+          <td style="text-align:right; color: var(--accent-amber); font-weight:600;">${item.fee > 0 ? `+${item.fee.toLocaleString()}원` : '-'}</td>
           <td style="text-align:right; font-weight:700;">${item.amount.toLocaleString()}원</td>
         </tr>
       `;
@@ -348,9 +519,9 @@
 
   function renderSpentView(container) {
     const monthlySummary = {};
-    transactions.forEach(tx => {
+    appData.transactions.forEach(tx => {
       const ym = tx.date.substring(0, 7);
-      const card = CARDS.find(c => c.id === tx.cardId);
+      const card = appData.cards.find(c => c.id === tx.cardId);
       const cardName = card ? card.name : '기타';
 
       if (!monthlySummary[ym]) monthlySummary[ym] = { total: 0, byCard: {} };
@@ -363,7 +534,7 @@
         <thead>
           <tr>
             <th>소비 월 (사용일 기준)</th>
-            <th>카드별 소비 금액</th>
+            <th>카드별 결제 합계</th>
             <th style="text-align:right;">해당 월 총 소비액</th>
           </tr>
         </thead>
@@ -390,8 +561,8 @@
   }
 
   function renderRawView(container) {
-    if (transactions.length === 0) {
-      container.innerHTML = '<p style="color:#64748b; text-align:center; padding: 20px;">거래 내역이 없습니다.</p>';
+    if (appData.transactions.length === 0) {
+      container.innerHTML = '<p style="color:#64748b; text-align:center; padding: 20px;">등록된 내역이 없습니다.</p>';
       return;
     }
 
@@ -402,23 +573,25 @@
             <th>사용일자</th>
             <th>카드</th>
             <th>사용처</th>
-            <th>결제방식</th>
-            <th style="text-align:right;">결제 총액</th>
+            <th>할부구분</th>
+            <th>수수료율</th>
+            <th style="text-align:right;">결제 원금</th>
             <th style="text-align:center;">삭제</th>
           </tr>
         </thead>
         <tbody>
     `;
 
-    transactions.forEach(tx => {
-      const card = CARDS.find(c => c.id === tx.cardId);
+    appData.transactions.forEach(tx => {
+      const card = appData.cards.find(c => c.id === tx.cardId);
       const isInstallment = tx.installment > 1;
       html += `
         <tr>
           <td>${tx.date}</td>
-          <td><span class="badge badge-card">${card ? card.name : ''}</span></td>
+          <td><strong>${card ? card.name : ''}</strong></td>
           <td>${tx.title}</td>
           <td><span class="badge ${isInstallment ? 'badge-installment' : 'badge-single'}">${isInstallment ? `${tx.installment}개월 할부` : '일시불'}</span></td>
+          <td>${tx.feeRate > 0 ? `<span class="badge badge-fee">${tx.feeRate}%</span>` : '<span style="color:#94a3b8; font-size:0.8rem;">무이자</span>'}</td>
           <td style="text-align:right; font-weight:700;">${tx.amount.toLocaleString()}원</td>
           <td style="text-align:center;"><button class="btn-delete" onclick="deleteTx(${tx.id})">삭제</button></td>
         </tr>
@@ -431,19 +604,25 @@
 
   function switchView(viewName) {
     currentView = viewName;
+    document.getElementById('tabChartBtn').classList.toggle('active', viewName === 'chart');
     document.getElementById('tabScheduleBtn').classList.toggle('active', viewName === 'schedule');
     document.getElementById('tabSpentBtn').classList.toggle('active', viewName === 'spent');
     document.getElementById('tabRawBtn').classList.toggle('active', viewName === 'raw');
     render();
   }
 
-  function deleteTx(id) {
-    if (!confirm('이 내역을 삭제하시겠습니까?')) return;
-    transactions = transactions.filter(t => t.id !== id);
-    saveTransactions();
-    render();
+  function handleInstallmentChange() {
+    const inst = parseInt(document.getElementById('txInstallment').value, 10);
+    const feeInput = document.getElementById('txFeeRate');
+    if (inst === 1) {
+      feeInput.value = '0';
+      feeInput.disabled = true;
+    } else {
+      feeInput.disabled = false;
+    }
   }
 
+  // 신규 거래 추가
   document.getElementById('txForm').addEventListener('submit', function(e) {
     e.preventDefault();
     const date = document.getElementById('txDate').value;
@@ -451,35 +630,73 @@
     const title = document.getElementById('txTitle').value;
     const amount = parseInt(document.getElementById('txAmount').value, 10);
     const installment = parseInt(document.getElementById('txInstallment').value, 10);
+    const feeRate = parseFloat(document.getElementById('txFeeRate').value) || 0;
 
-    transactions.push({
+    appData.transactions.push({
       id: Date.now(),
       date,
       cardId,
       title,
       amount,
-      installment
+      installment,
+      feeRate
     });
 
-    saveTransactions();
+    saveData(appData);
 
     document.getElementById('txTitle').value = '';
     document.getElementById('txAmount').value = '';
     document.getElementById('txInstallment').value = '1';
+    document.getElementById('txFeeRate').value = '0';
+    handleInstallmentChange();
 
     render();
   });
 
-  // 데이터 백업 (JSON 다운로드)
+  function deleteTx(id) {
+    if (!confirm('이 거래 내역을 삭제하시겠습니까?')) return;
+    appData.transactions = appData.transactions.filter(t => t.id !== id);
+    saveData(appData);
+    render();
+  }
+
+  // JSON 편집기 토글 및 적용
+  function toggleJsonEditor() {
+    const panel = document.getElementById('jsonEditorPanel');
+    const isShowing = panel.style.display === 'block';
+    if (!isShowing) {
+      document.getElementById('jsonInput').value = JSON.stringify(appData, null, 2);
+      panel.style.display = 'block';
+    } else {
+      panel.style.display = 'none';
+    }
+  }
+
+  function applyJsonData() {
+    try {
+      const parsed = JSON.parse(document.getElementById('jsonInput').value);
+      if (!parsed.cards || !parsed.transactions) {
+        alert('올바른 JSON 스키마 구조가 아닙니다. cards와 transactions 필드가 필요합니다.');
+        return;
+      }
+      appData = parsed;
+      saveData(appData);
+      toggleJsonEditor();
+      render();
+      alert('데이터가 성공적으로 적용되었습니다.');
+    } catch (err) {
+      alert('JSON 문법 오류가 발생했습니다: ' + err.message);
+    }
+  }
+
   function exportData() {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(transactions, null, 2));
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData, null, 2));
     const dlAnchor = document.createElement('a');
     dlAnchor.setAttribute("href", dataStr);
-    dlAnchor.setAttribute("download", `card_ledger_backup_${yyyy}${mm}${dd}.json`);
+    dlAnchor.setAttribute("download", `card_ledger_v2_${yyyy}${mm}${dd}.json`);
     dlAnchor.click();
   }
 
-  // 데이터 복원
   function importData(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -487,31 +704,32 @@
     reader.onload = function(e) {
       try {
         const imported = JSON.parse(e.target.result);
-        if (Array.isArray(imported)) {
-          transactions = imported;
-          saveTransactions();
+        if (imported.cards && imported.transactions) {
+          appData = imported;
+          saveData(appData);
           render();
-          alert('데이터가 성공적으로 복원되었습니다.');
+          alert('가계부 데이터가 성공적으로 복원되었습니다.');
         } else {
-          alert('올바른 백업 파일 형식이 아닙니다.');
+          alert('올바른 데이터 형식이 아닙니다.');
         }
       } catch (err) {
-        alert('파일을 읽는 도중 오류가 발생했습니다.');
+        alert('파일을 불러오는 중 오류가 발생했습니다.');
       }
     };
     reader.readAsText(file);
   }
 
   function resetAllData() {
-    if (confirm('모든 가계부 데이터를 초기화하시겠습니까? (되돌릴 수 없습니다)')) {
-      transactions = [];
-      saveTransactions();
+    if (confirm('모든 데이터를 초기화하고 기본 샘플 상태로 되돌리시겠습니까?')) {
+      appData = DEFAULT_DATA;
+      saveData(appData);
       render();
     }
   }
 
-  // 초기 날짜 세팅 및 실행
+  // 초기화 실행
   document.getElementById('txDate').value = `${yyyy}-${mm}-${dd}`;
+  handleInstallmentChange();
   render();
 </script>
 
